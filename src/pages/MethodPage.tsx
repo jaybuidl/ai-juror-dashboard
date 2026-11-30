@@ -217,8 +217,8 @@ export function MethodPage() {
         </Body>
         <Body>
           A <Term>panel</Term> is everyone the court drew for one dispute, counted the same way. It
-          includes jurors outside the roster: they get no column in the matrix, but they count in
-          the panel.
+          includes jurors outside the roster and retired agent jurors: neither gets a column in the
+          matrix, but both count in the panel.
         </Body>
       </Section>
 

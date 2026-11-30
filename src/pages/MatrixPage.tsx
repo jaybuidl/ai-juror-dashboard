@@ -280,7 +280,7 @@ function failuresOf(
       // screen. The agent juror view still raises the scan, and the dispute view the history.
     ),
     // The matrix's column headers carry the same nicknames and the same avatars the roster does —
-    // one of each per entry, counted off `ROSTER.length` and never written down — so this view
+    // one of each per active entry, counted off the roster and never written down — so this view
     // falls back exactly as `/agent-jurors` does and has to say so in the same words. Before ticket 13 it said nothing: the panel lived inside `Roster`, and
     // ticket 15 had moved the roster to its own route.
     degraded: [ensFallbackOf(roster)].filter((read) => read !== null),

@@ -387,6 +387,12 @@ describe("a retired agent juror", () => {
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Blaise");
     expect(screen.getByText("Retired")).toBeInTheDocument();
+    // The record itself, not only the roster facts: the page is built from the whole model.
+    const blaise = retiredCourt.performance?.marginals.find(
+      (marginal) => marginal.agentJuror.nickname === "Blaise",
+    );
+    expect(blaise?.draws).toBeGreaterThan(0);
+    expect(screen.getByText(new RegExp(`Drawn in ${blaise?.draws} disputes`))).toBeInTheDocument();
   });
 });
 

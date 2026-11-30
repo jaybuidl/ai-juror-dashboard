@@ -9,7 +9,7 @@ import { agentJurorMarginalsOf, courtTotalsOf } from "./totals";
  * blank for good — a column of nothing that reads as the ordinary sparsity of random draws. So it
  * leaves, and the page's figures are recomputed over what is left, rather than counting draws in
  * a column nobody can see: the tiles, the sparsity note and the column headers have to describe
- * one grid.
+ * one grid. `rewards` is court-wide coverage, not a column figure, and is carried over as it is.
  *
  * **A projection, never a second build.** `buildCourtPerformance` still runs over the whole
  * `ROSTER`, which every other view reads: the agent juror's own page keeps its record, and a
