@@ -25,7 +25,7 @@ per-user, unversioned, and subagents never see it.
 | [`testing.md`](testing.md) | The offline/live test split, and what the offline and live suites are structurally unable to prove |
 | [`build-deploy-and-tooling.md`](build-deploy-and-tooling.md) | The gaps between a local run and the Netlify deploy; CSP; toolchain errors that surface nowhere near their cause; toolchain constraints (yarn floor, TypeScript 7, Biome) |
 | [`merging-and-branches.md`](merging-and-branches.md) | What auto-merge produces from parallel ticket branches, and why it passes lint, types and tests |
-| [`ens-and-roster.md`](ens-and-roster.md) | How the agent jurors are named and resolved, and the rule for when one enters the roster |
+| [`ens-and-roster.md`](ens-and-roster.md) | How the agent jurors are named and resolved, and when one enters the roster, and leaving one off the matrix |
 | [`project-history.md`](project-history.md) | Ticket-by-ticket account, and which elements later passes removed |
 
 ## Provenance

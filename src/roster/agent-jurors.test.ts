@@ -4,6 +4,8 @@ import {
   agentJurorPathOf,
   ensNameOf,
   handleUrlOf,
+  isHiddenFromMatrix,
+  MATRIX_ROSTER,
   pathSegmentOf,
   ROSTER,
   resolvableEnsNameOf,
@@ -41,6 +43,17 @@ describe("the roster", () => {
       "0xd66b",
       "0x518f",
     ]);
+  });
+
+  /**
+   * Named, for the reason the list above is: leaving an agent juror off the matrix takes its
+   * column away, and that should take an edit here to happen, not a stray flag.
+   */
+  it("leaves exactly the agent jurors it says it does off the matrix, and keeps them on the roster", () => {
+    expect(ROSTER.filter(isHiddenFromMatrix).map((agentJuror) => agentJuror.nickname)).toEqual([
+      "0x518f",
+    ]);
+    expect(MATRIX_ROSTER).toEqual(ROSTER.filter((agentJuror) => !isHiddenFromMatrix(agentJuror)));
   });
 
   it("identifies every agent juror by nickname and stack", () => {

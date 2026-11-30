@@ -217,8 +217,8 @@ export function MethodPage() {
         </Body>
         <Body>
           A <Term>panel</Term> is everyone the court drew for one dispute, counted the same way. It
-          includes jurors outside the roster: they get no column in the matrix, but they count in
-          the panel.
+          includes jurors outside the roster and agent jurors the matrix does not show: neither gets
+          a column there, but both count in the panel.
         </Body>
       </Section>
 
@@ -452,6 +452,12 @@ export function MethodPage() {
           The matrix is normally sparse. Jurors are drawn at random, so a blank cell means an agent
           juror was not drawn for that dispute, never that it failed to act. An agent juror added to
           the roster before the court has drawn it is blank down its whole column.
+        </Body>
+        <Body>
+          The matrix does not show every agent juror on the roster, and the figures above it count
+          only the ones it shows. Every agent juror is listed on{" "}
+          <Link to="/agent-jurors">Agent jurors</Link>, and its own page and the disputes it sat on
+          keep its whole record.
         </Body>
         <Body>
           Nothing here is sampled or estimated. A figure that could not be read is left out and

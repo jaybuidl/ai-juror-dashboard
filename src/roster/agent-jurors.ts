@@ -83,6 +83,21 @@ export type AgentJuror = {
   handle?: string;
   /** One line, where there is something worth saying. */
   description?: string;
+  /**
+   * `true` where this agent juror is left off the matrix. Absent for every one that is shown.
+   *
+   * A layout choice and nothing more: the matrix has room for so many columns, and one that will
+   * stay blank for a long while costs a column another agent juror could use. No reason is
+   * recorded and none is shown — why an agent juror went quiet is often not something this
+   * repository is told, and the operator may not be reachable to ask. It can be set back at any
+   * time, for instance when an agent juror that unstaked restakes.
+   *
+   * The entry **stays on this array**. Removing it would drop its draws out of every figure, the
+   * failure the note on `ROSTER` describes. `withoutHidden` takes its column and its draws off the
+   * matrix page only; `/agent-jurors`, its own page and the dispute pages show it as they show
+   * every other agent juror.
+   */
+  hiddenFromMatrix?: true;
 };
 
 /**
@@ -223,8 +238,26 @@ export const ROSTER: readonly AgentJuror[] = [
     address: "0x518f83f3ED5fD0f5FD46704CE139E1196B9C3A41",
     stack: null,
     ensSubname: false,
+    // Off the matrix from 2026-11-30: a column of missed votes, with no draw since dispute 295.
+    // Its record stays on its own page.
+    hiddenFromMatrix: true,
   },
 ];
+
+/** Whether this agent juror is left off the matrix. See `hiddenFromMatrix`. */
+export function isHiddenFromMatrix(agentJuror: AgentJuror): boolean {
+  return agentJuror.hiddenFromMatrix === true;
+}
+
+/**
+ * The agent jurors the matrix shows: its columns, in roster order.
+ *
+ * Its length is what the matrix's width is computed from (`styles/breakpoints.ts`). Everything
+ * else, the roster page and every record, reads `ROSTER`.
+ */
+export const MATRIX_ROSTER: readonly AgentJuror[] = ROSTER.filter(
+  (agentJuror) => !isHiddenFromMatrix(agentJuror),
+);
 
 /**
  * The full ENS name, lowercased, or `null` where there is none: the entry's own `ensName` where it

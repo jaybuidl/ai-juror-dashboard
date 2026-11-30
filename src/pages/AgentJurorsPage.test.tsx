@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   agentJurorPathOf,
+  MATRIX_ROSTER,
   ROSTER,
   resolvableEnsNameOf,
   stackLabelOf,
@@ -25,6 +26,19 @@ describe("the agent-juror index", () => {
       expect(screen.getByText(agentJuror.nickname)).toBeInTheDocument();
     }
     expect(screen.getByText("Baskerville")).toBeInTheDocument();
+  });
+
+  it("lists an agent juror left off the matrix like any other, and gives no reason", () => {
+    renderAt("/agent-jurors");
+
+    expect(ROSTER.length).toBeGreaterThan(MATRIX_ROSTER.length);
+    expect(
+      screen.getByText(
+        new RegExp(`^${ROSTER.length} agent jurors, each voting from its own account`),
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "0x518f" })).toBeInTheDocument();
+    expect(screen.queryByText(/retired|hidden/i)).not.toBeInTheDocument();
   });
 
   it("takes a visitor from a nickname to that agent juror's own view", () => {

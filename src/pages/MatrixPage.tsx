@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import styled from "styled-components";
 import { comparisonFailureOf } from "../chrome/comparison";
 import { Notice } from "../chrome/Failure";
@@ -10,6 +11,7 @@ import { DisputeList } from "../disputes/DisputeList";
 import type { DisputesView } from "../disputes/useDisputes";
 import { CourtAnnouncer } from "../performance/CourtAnnouncer";
 import { DisputeCards } from "../performance/DisputeCards";
+import { withoutHidden } from "../performance/hidden-from-matrix";
 import { Matrix } from "../performance/Matrix";
 import { comparisonOf } from "../performance/reference";
 import { TimeToAppealStrip } from "../performance/TimeToAppealStrip";
@@ -278,7 +280,7 @@ function failuresOf(
       // screen. The agent juror view still raises the scan, and the dispute view the history.
     ),
     // The matrix's column headers carry the same nicknames and the same avatars the roster does —
-    // one of each per entry, counted off `ROSTER.length` and never written down — so this view
+    // one of each per active entry, counted off the roster and never written down — so this view
     // falls back exactly as `/agent-jurors` does and has to say so in the same words. Before ticket 13 it said nothing: the panel lived inside `Roster`, and
     // ticket 15 had moved the roster to its own route.
     degraded: [ensFallbackOf(roster)].filter((read) => read !== null),
@@ -298,7 +300,11 @@ export function MatrixPage(props: MatrixPageProps) {
   // null: the matrix is what this dashboard is, not a section of it.
   useDocumentTitle(null);
   const { roster, disputes, performance } = props;
-  const measured = performance.performance;
+  // Without the agent jurors left off the matrix (`hiddenFromMatrix`), and every figure on this
+  // page — tiles, columns, sparsity — is over the columns that remain. Their record stays on their
+  // own pages and on the disputes they sat on. See `withoutHidden`.
+  const whole = performance.performance;
+  const measured = useMemo(() => (whole === null ? null : withoutHidden(whole)), [whole]);
   // Below the breakpoint the matrix is not rendered at all — not scaled, not scrolled sideways,
   // not transposed into a narrower grid. `DisputeCards` replaces it, and only one of the two is
   // ever in the DOM: a `display: none` table is still 168 cells of it on the device least able
