@@ -589,17 +589,19 @@ export const offRosterCourt: CourtPerformanceView = {
 };
 
 /**
- * The fixture roster with Blaise retired, and the captured court built over it.
+ * The fixture roster with Blaise left off the matrix, and the captured court built over it.
  *
- * Blaise only for the test: the agent juror that really is retired was drawn after this court was
- * captured, so retiring it here would take an empty column off the grid and prove nothing. Blaise
+ * Blaise only for the test: the agent juror that really is left off was drawn after this court was
+ * captured, so hiding it here would take an empty column off the grid and prove nothing. Blaise
  * is drawn throughout the capture.
  */
-export const RETIRED_FIXTURE_ROSTER: readonly AgentJuror[] = FIXTURE_ROSTER.map((agentJuror) =>
-  agentJuror.nickname === "Blaise" ? { ...agentJuror, retired: true as const } : agentJuror,
+export const HIDDEN_FIXTURE_ROSTER: readonly AgentJuror[] = FIXTURE_ROSTER.map((agentJuror) =>
+  agentJuror.nickname === "Blaise"
+    ? { ...agentJuror, hiddenFromMatrix: true as const }
+    : agentJuror,
 );
 
-export const retiredCourt: CourtPerformanceView = {
+export const hiddenCourt: CourtPerformanceView = {
   ...measured,
   performance: (() => {
     const result = buildCourtPerformance({
@@ -607,7 +609,7 @@ export const retiredCourt: CourtPerformanceView = {
       draws: drawFixture as RawDraw[],
       parameters: parameterFixture as RawCourtParameters[],
       rewards: rewardFixture as RawRewardShift[],
-      roster: RETIRED_FIXTURE_ROSTER,
+      roster: HIDDEN_FIXTURE_ROSTER,
       drawsReadAt: null,
     });
     if (!result.success) throw new Error(`${result.code}: ${result.message}`);
@@ -615,8 +617,8 @@ export const retiredCourt: CourtPerformanceView = {
   })(),
 };
 
-export const retiredRoster: RosterView = {
-  entries: RETIRED_FIXTURE_ROSTER.map((agentJuror) => ({
+export const hiddenRoster: RosterView = {
+  entries: HIDDEN_FIXTURE_ROSTER.map((agentJuror) => ({
     agentJuror,
     identity: rosterIdentity(agentJuror),
   })),

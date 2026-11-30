@@ -1,8 +1,8 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
-  ACTIVE_ROSTER,
   agentJurorPathOf,
+  MATRIX_ROSTER,
   ROSTER,
   resolvableEnsNameOf,
   stackLabelOf,
@@ -28,26 +28,17 @@ describe("the agent-juror index", () => {
     expect(screen.getByText("Baskerville")).toBeInTheDocument();
   });
 
-  it("keeps a retired agent juror on the list, marked, and counts it apart", () => {
+  it("lists an agent juror left off the matrix like any other, and gives no reason", () => {
     renderAt("/agent-jurors");
 
-    const retired = ROSTER.length - ACTIVE_ROSTER.length;
-    expect(retired).toBeGreaterThan(0);
+    expect(ROSTER.length).toBeGreaterThan(MATRIX_ROSTER.length);
     expect(
       screen.getByText(
-        new RegExp(
-          `^${ACTIVE_ROSTER.length} agent jurors, each voting from its own account, and ${retired} retired`,
-        ),
+        new RegExp(`^${ROSTER.length} agent jurors, each voting from its own account`),
       ),
     ).toBeInTheDocument();
-
-    const card = screen.getByRole("link", { name: "0x518f" }).closest("li");
-    if (card === null) throw new Error("Every agent juror has a card");
-    expect(card).toHaveTextContent("· Retired");
-    for (const agentJuror of ACTIVE_ROSTER) {
-      const active = screen.getByRole("link", { name: agentJuror.nickname }).closest("li");
-      expect(active, agentJuror.nickname).not.toHaveTextContent("Retired");
-    }
+    expect(screen.getByRole("link", { name: "0x518f" })).toBeInTheDocument();
+    expect(screen.queryByText(/retired|hidden/i)).not.toBeInTheDocument();
   });
 
   it("takes a visitor from a nickname to that agent juror's own view", () => {

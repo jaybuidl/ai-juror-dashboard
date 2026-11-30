@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import disputeFixture from "../disputes/court-34.fixture.json" with { type: "json" };
 import type { DisputeRowSlots } from "../disputes/DisputeList";
 import type { Dispute, RawDispute } from "../disputes/disputes";
-import { ACTIVE_ROSTER, ROSTER } from "../roster/agent-jurors";
+import { MATRIX_ROSTER, ROSTER } from "../roster/agent-jurors";
 import { rosterIdentity } from "../roster/ens";
 import type { RosterView } from "../roster/useRoster";
 import {
@@ -1233,13 +1233,13 @@ describe("Matrix", () => {
      * stop carrying a commit line, and the column headers stop carrying the reward sums.
      */
     it("compacts a short matrix on the shipped roster, which is past the column threshold", () => {
-      // The active roster, because that is what the matrix page draws: a retired agent juror has
-      // no column there (`retired.ts`).
-      expect(ACTIVE_ROSTER.length).toBeGreaterThan(COMPACT_FROM_COLUMNS);
+      // The matrix roster, because that is what the matrix page draws: an agent juror left off it
+      // has no column there (`hidden-from-matrix.ts`).
+      expect(MATRIX_ROSTER.length).toBeGreaterThan(COMPACT_FROM_COLUMNS);
 
-      renderMatrix(build({ roster: ACTIVE_ROSTER }));
+      renderMatrix(build({ roster: MATRIX_ROSTER }));
 
-      expect(screen.getAllByRole("columnheader")).toHaveLength(ACTIVE_ROSTER.length + 1);
+      expect(screen.getAllByRole("columnheader")).toHaveLength(MATRIX_ROSTER.length + 1);
       expect(screen.queryAllByText("Commit latency")).toHaveLength(0);
       expect(screen.queryByText("Cumulative ETH earned")).not.toBeInTheDocument();
     });
@@ -1393,7 +1393,7 @@ describe("Matrix", () => {
       // And the shipped roster, where the constants and the rendered count agree — so the page a
       // reader actually meets is pinned to the same arithmetic the two views of it are derived
       // from (`View.tsx`'s page measure, `breakpoints.compactGrid`'s media query).
-      renderMatrix(padTo(COMPACT_FROM_ROWS + 1, { roster: ACTIVE_ROSTER }));
+      renderMatrix(padTo(COMPACT_FROM_ROWS + 1, { roster: MATRIX_ROSTER }));
       expect(getComputedStyle(screen.getByRole("table")).minWidth).toBe(`${COMPACT_GRID_MIN_PX}px`);
     });
 
@@ -1418,10 +1418,10 @@ describe("Matrix", () => {
       // The **shipped** roster, which is what the figures in the note above were read against and
       // what the arithmetic has to hold for: the shares are one numerator over one total, so they
       // sum to 1 at any column count, and the count that matters is the one on the page.
-      renderMatrix(padTo(COMPACT_FROM_ROWS + 1, { roster: ACTIVE_ROSTER }));
+      renderMatrix(padTo(COMPACT_FROM_ROWS + 1, { roster: MATRIX_ROSTER }));
 
       const header = screen.getAllByRole("columnheader") as HTMLElement[];
-      expect(header).toHaveLength(ACTIVE_ROSTER.length + 1);
+      expect(header).toHaveLength(MATRIX_ROSTER.length + 1);
 
       const shares = header.map((cell) => {
         const declared = getComputedStyle(cell).width;

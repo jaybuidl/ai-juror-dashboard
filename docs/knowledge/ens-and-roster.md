@@ -257,44 +257,48 @@ out of this repo.
   315 and 320. Still staked, 11,839 PNK, when added.
 - **`0x518f`** (`0x518f…3A41`): drawn in 290, 291 (two vote slots), 294 and 295, voted in none,
   and unstaked by the time it was added. Its column is all missed votes, and that is the record.
-  **Marked retired on 2026-11-30**, so that column is no longer on the matrix (see the next section).
+  **Left off the matrix from 2026-11-30** (see the next section).
 - **Both avatars are initials, and the initials are the same.** The fallback draws the first two
   characters of the nickname, so both read "0x". The nickname beside each tells them apart; a
   fallback that skips a hex prefix would be the fix if that proves not enough.
 - **Eleven columns, then ten.** The compact floor was 440 + 11 × 104 = 1584px and its breakpoint
-  1680px, so every ordinary desktop scrolled the matrix in its own box. Retiring `0x518f` brought
-  it to ten (1480px). Ticket 25 measured nine.
+  1680px, so every ordinary desktop scrolled the matrix in its own box. Leaving one off brought
+  it to ten (1480px) by leaving `0x518f` off the matrix. Ticket 25 measured nine.
 
-## Retired agent jurors leave the matrix and stay on the roster
+## Agent jurors left off the matrix stay on the roster
 
 *2026-11-30.*
 
-An operator can retire its agent juror for good. That is recorded by hand, as `retired: true` on
-the `ROSTER` entry, because nothing on chain says it: an agent juror with no stake may restake
-tomorrow, and a retired one will not. The first is `0x518f`, marked retired on 2026-11-30
-at its operator's word. When the operator actually stopped it is not known, which is why the field
-is a flag and not a date.
+The matrix has room for so many columns, and a column that will stay blank for a long while costs
+one another agent juror could use. `hiddenFromMatrix: true` on a `ROSTER` entry leaves it off. The
+first is `0x518f`: drawn in four disputes, voted in none, unstaked, and not drawn since dispute 295.
+
+**No reason is recorded or shown** (maintainer's review of #46). An agent juror may go quiet
+because its operator stopped it for good, or because it unstaked for a while and will restake now
+and then, and which one is often not known: there may be no way to reach the operator. So the UI
+never labels the agent juror ("retired", "inactive" or otherwise), and the flag is a layout choice
+that can be set back at any time.
 
 **The entry stays on `ROSTER`.** Deleting it would drop its draws out of every figure, which is
 the failure the note on `ROSTER` describes, and would turn them into off-roster draws on the
 dispute pages. Where it shows:
 
-| Where | A retired agent juror |
+| Where | An agent juror left off the matrix |
 | --- | --- |
-| The matrix and its phone cards, `/` | No column. `withoutRetired` (`src/performance/retired.ts`) projects the model onto `ACTIVE_ROSTER` |
+| The matrix and its phone cards, `/` | No column. `withoutHidden` (`src/performance/hidden-from-matrix.ts`) projects the model onto `MATRIX_ROSTER` |
 | The tiles above the matrix, the sparsity note, the column headers | Not counted. They are recomputed over the projection, so they describe the grid on screen |
 | Time to appeal, disputes read | Unchanged. Both are facts about the court's disputes, not about any column |
-| `/agent-jurors` | Listed, marked **Retired**, and counted apart: "10 agent jurors … and 1 retired" |
-| Its own page | Full record, marked **Retired** |
+| `/agent-jurors` | Listed and counted like any other, with no label |
+| Its own page | Full record, with no label |
 | A dispute page | On the panel it sat on: those draws happened |
-| Matrix width (`styles/breakpoints.ts`) | Not a column, so `ACTIVE_ROSTER.length` sets the width |
+| Matrix width (`styles/breakpoints.ts`) | Not a column, so `MATRIX_ROSTER.length` sets the width |
+| `/method` | Says the matrix does not show every agent juror on the roster, and gives no reason |
 
-**A projection, never a second build over a shorter roster.** Built over `ACTIVE_ROSTER`, the
-model would count the retired agent juror's draws as off-roster, which claims the court drew
+**A projection, never a second build over a shorter roster.** Built over `MATRIX_ROSTER`, the
+model would count the hidden agent juror's draws as off-roster, which claims the court drew
 someone this dashboard does not follow. The projection takes them out of the cells and leaves
 each row's `panelSize` and `offRosterDraws` alone.
 
-**Not the same as unstaked** ([#40](https://github.com/jaybuidl/ai-juror-dashboard/issues/40)).
-On 2026-11-24 both `0x518f` and Daemonhill held no stake in court 34. Retiring is the operator's
-permanent decision; having no stake is a chain state that can change. Daemonhill is not retired,
-and labelling unstaked agent jurors is #40's question, still open.
+**Separate from #40** ([unstaked agent jurors](https://github.com/jaybuidl/ai-juror-dashboard/issues/40)).
+On 2026-11-24 both `0x518f` and Daemonhill held no stake in court 34. Only `0x518f` is left off the
+matrix; whether and how to label unstaked agent jurors is #40's question, still open.

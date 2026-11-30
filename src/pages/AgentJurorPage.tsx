@@ -15,13 +15,7 @@ import { AgentJurorSummary } from "../performance/AgentJurorSummary";
 import { buildAgentJurorReading } from "../performance/agent-juror-detail";
 import type { CourtPerformanceView } from "../performance/useCourtPerformance";
 import { type FailedRead, failureOf, SOURCES } from "../read-failure";
-import {
-  ensNameOf,
-  handleUrlOf,
-  isRetired,
-  pathSegmentOf,
-  stackLabelOf,
-} from "../roster/agent-jurors";
+import { ensNameOf, handleUrlOf, pathSegmentOf, stackLabelOf } from "../roster/agent-jurors";
 import { ensFallbackOf } from "../roster/ens-fallback";
 import { StackIcon } from "../roster/StackIcon";
 import type { RosterView } from "../roster/useRoster";
@@ -492,9 +486,6 @@ export function AgentJurorView({
                     <StackIcon stack={agentJuror.stack} />
                     {stackLabelOf(agentJuror)}
                   </Fact>
-                  {/* Said beside the record rather than instead of it: retiring an agent juror
-                      takes its column off the matrix, and this page is where its draws stay. */}
-                  {isRetired(agentJuror) && <Fact>Retired</Fact>}
                   {/* Left out, not guessed, where there is no subname, and marked where the
                       subname is chosen but not yet registered: an unmarked name nobody
                       registered would send a reader to an ENS app to find nothing — which is

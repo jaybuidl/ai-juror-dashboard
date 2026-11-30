@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import styled from "styled-components";
-import { agentJurorPathOf, isRetired, stackLabelOf } from "./agent-jurors";
+import { agentJurorPathOf, stackLabelOf } from "./agent-jurors";
 import { StackIcon } from "./StackIcon";
 import type { RosterView } from "./useRoster";
 
@@ -155,40 +155,25 @@ const Description = styled.span`
   color: ${({ theme }) => theme.textMeta};
 `;
 
-/* Said in words beside the stack, in the stack label's own anatomy, and not drawn by dimming the
-   card: a faded card reads as one still loading or one that failed to, and a retired agent juror
-   is neither. */
-const Retired = styled.span`
-  font: ${({ theme }) => theme.typeMonoSm};
-  letter-spacing: ${({ theme }) => theme.trackingMono};
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.textMeta};
-`;
-
 export function Roster({ entries, isResolving, isResolvedFromEns }: RosterView) {
   // `isResolving` as well as `isResolvedFromEns`: the second is false while the mainnet lookup
   // is still out *and* after it fails, so a caveat keyed on it alone claims a failure for the
   // length of every cold load and then takes it back. A caveat that appears and disappears
   // teaches a reader to ignore caveats.
   const fallenBack = !isResolving && !isResolvedFromEns;
-  const retired = entries.filter(({ agentJuror }) => isRetired(agentJuror)).length;
-  const active = entries.length - retired;
 
   return (
     <Section aria-labelledby="roster-heading">
       <Heading id="roster-heading">The roster</Heading>
-      {/* The counts are read off the list being rendered, never written into the sentence: the
-          roster gains entries, and a literal here would go on stating an older length on a public
-          page with nothing to contradict it. A retired one is counted apart, because "each voting
-          from its own account" is no longer true of it. The clause after it is a conditional and
+      {/* The count is read off the list being rendered, never written into the sentence: the
+          roster gains entries, and a literal here would go on stating an older length on a
+          public page with nothing to contradict it. The clause after it is a conditional and
           stays one — every entry happens to be drawn today, and the next one appended will not
           be. */}
       <Lede>
-        {active} agent jurors, each voting from its own account
-        {retired > 0 &&
-          `, and ${retired} retired by ${retired === 1 ? "its operator" : "their operators"}`}
-        . This list is the dashboard's own: an agent juror that has never staked or been drawn has
-        no on-chain presence at all, so the chain alone could show fewer.
+        {entries.length} agent jurors, each voting from its own account. This list is the
+        dashboard's own: an agent juror that has never staked or been drawn has no on-chain presence
+        at all, so the chain alone could show fewer.
       </Lede>
 
       <Grid>
@@ -212,7 +197,6 @@ export function Roster({ entries, isResolving, isResolvedFromEns }: RosterView) 
                   <StackIcon stack={agentJuror.stack} />
                   {stackLabelOf(agentJuror)}
                 </Stacked>
-                {isRetired(agentJuror) && <Retired> · Retired</Retired>}
                 {fallenBack && <FromRoster> · From roster</FromRoster>}
               </StackLabel>
               {agentJuror.description && <Description>{agentJuror.description}</Description>}

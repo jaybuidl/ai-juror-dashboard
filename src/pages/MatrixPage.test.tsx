@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { arbitrumSource } from "../performance/arbitrum";
 import { formatMinutes } from "../performance/latency";
 import { formatAgo, SOURCES } from "../read-failure";
-import { ACTIVE_ROSTER } from "../roster/agent-jurors";
+import { MATRIX_ROSTER } from "../roster/agent-jurors";
 import {
   COMFORTABLE_COLUMN_PX,
   COMFORTABLE_GRID_MIN_PX,
@@ -15,11 +15,13 @@ import {
   disputes,
   disputesWithNewcomer,
   FIXTURE_ROSTER,
+  HIDDEN_FIXTURE_ROSTER,
+  hiddenCourt,
+  hiddenRoster,
   measured,
   pausedDisputes,
   pausedPerformance,
   READ_AT,
-  RETIRED_FIXTURE_ROSTER,
   referenceFailed,
   referencePending,
   referenceShort,
@@ -27,8 +29,6 @@ import {
   refused,
   renderAt,
   resolvingRoster,
-  retiredCourt,
-  retiredRoster,
   rewardsFailed,
   rewardsPending,
   rewardsShort,
@@ -91,12 +91,12 @@ describe("the matrix view", () => {
    */
   it("moves the grid minimum and the page measure together when the roster grows", () => {
     expect(COMFORTABLE_GRID_MIN_PX).toBe(
-      ROW_HEADER_PX + ACTIVE_ROSTER.length * COMFORTABLE_COLUMN_PX,
+      ROW_HEADER_PX + MATRIX_ROSTER.length * COMFORTABLE_COLUMN_PX,
     );
 
     // What a seventh, eighth or ninth agent juror costs: one column each, and nothing taken from
     // the row header. The ticket's own figures — seven columns give 1476 and nine give 1772.
-    const withOneMore = ROW_HEADER_PX + (ACTIVE_ROSTER.length + 1) * COMFORTABLE_COLUMN_PX;
+    const withOneMore = ROW_HEADER_PX + (MATRIX_ROSTER.length + 1) * COMFORTABLE_COLUMN_PX;
     expect(withOneMore - COMFORTABLE_GRID_MIN_PX).toBe(COMFORTABLE_COLUMN_PX);
 
     renderAt("/");
@@ -349,14 +349,14 @@ describe("the totals above the matrix", () => {
   });
 });
 
-describe("a retired agent juror", () => {
-  const props = { roster: retiredRoster, performance: retiredCourt };
+describe("an agent juror left off the matrix", () => {
+  const props = { roster: hiddenRoster, performance: hiddenCourt };
 
   it("has no column on the matrix, while every other agent juror keeps theirs", () => {
     renderAt("/", props);
 
     expect(screen.queryByRole("columnheader", { name: /Blaise/ })).not.toBeInTheDocument();
-    for (const agentJuror of RETIRED_FIXTURE_ROSTER.filter((entry) => !entry.retired)) {
+    for (const agentJuror of HIDDEN_FIXTURE_ROSTER.filter((entry) => !entry.hiddenFromMatrix)) {
       expect(
         screen.getByRole("columnheader", { name: new RegExp(agentJuror.nickname) }),
       ).toBeInTheDocument();
@@ -366,11 +366,11 @@ describe("a retired agent juror", () => {
   it("is not counted in the figures above the matrix", () => {
     renderAt("/", props);
 
-    const whole = retiredCourt.performance;
+    const whole = hiddenCourt.performance;
     if (whole === null) throw new Error("The captured court was measured");
     const tile = screen.getByText("Agent jurors", { selector: "div" }).parentElement;
     if (tile === null) throw new Error("The roster tile has a figure beside its label");
-    expect(within(tile).getByText(String(RETIRED_FIXTURE_ROSTER.length - 1))).toBeInTheDocument();
+    expect(within(tile).getByText(String(HIDDEN_FIXTURE_ROSTER.length - 1))).toBeInTheDocument();
 
     // Blaise is drawn in the capture, so the draws tile is short of the whole court by its draws.
     const blaise = whole.marginals.find((marginal) => marginal.agentJuror.nickname === "Blaise");
@@ -382,13 +382,14 @@ describe("a retired agent juror", () => {
     ).toBeInTheDocument();
   });
 
-  it("still has its own page, marked retired, with its record", () => {
+  it("still has its own page and its record, with no label giving a reason", () => {
     renderAt("/agent-jurors/Blaise", props);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Blaise");
-    expect(screen.getByText("Retired")).toBeInTheDocument();
+    // The reason is often unknown, so the page states none (maintainer's review of #46).
+    expect(screen.queryByText(/retired|hidden/i)).not.toBeInTheDocument();
     // The record itself, not only the roster facts: the page is built from the whole model.
-    const blaise = retiredCourt.performance?.marginals.find(
+    const blaise = hiddenCourt.performance?.marginals.find(
       (marginal) => marginal.agentJuror.nickname === "Blaise",
     );
     expect(blaise?.draws).toBeGreaterThan(0);

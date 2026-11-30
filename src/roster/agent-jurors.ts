@@ -84,18 +84,20 @@ export type AgentJuror = {
   /** One line, where there is something worth saying. */
   description?: string;
   /**
-   * `true` where its operator has retired it for good. Absent for every agent juror still in the
-   * experiment. A flag and not a date, because the date an operator stopped is not something this
-   * repository is told reliably, and a guessed one would be printed as a fact.
+   * `true` where this agent juror is left off the matrix. Absent for every one that is shown.
    *
-   * Recorded by hand, like the stack, because nothing on chain says it: an agent juror with no
-   * stake may restake tomorrow (#40 is about showing that), and a retired one will not. A retired
-   * entry **stays on this array** — removing it would drop its draws out of every figure, the
-   * failure the note on `ROSTER` describes — and leaves only the matrix: `withoutRetired` takes
-   * its column and its draws off that page, while `/agent-jurors`, its own page and the dispute
-   * pages keep it, marked retired.
+   * A layout choice and nothing more: the matrix has room for so many columns, and one that will
+   * stay blank for a long while costs a column another agent juror could use. No reason is
+   * recorded and none is shown — why an agent juror went quiet is often not something this
+   * repository is told, and the operator may not be reachable to ask. It can be set back at any
+   * time, for instance when an agent juror that unstaked restakes.
+   *
+   * The entry **stays on this array**. Removing it would drop its draws out of every figure, the
+   * failure the note on `ROSTER` describes. `withoutHidden` takes its column and its draws off the
+   * matrix page only; `/agent-jurors`, its own page and the dispute pages show it as they show
+   * every other agent juror.
    */
-  retired?: true;
+  hiddenFromMatrix?: true;
 };
 
 /**
@@ -236,26 +238,25 @@ export const ROSTER: readonly AgentJuror[] = [
     address: "0x518f83f3ED5fD0f5FD46704CE139E1196B9C3A41",
     stack: null,
     ensSubname: false,
-    // Retired for good by its operator, recorded 2026-11-30: its column of missed votes leaves
-    // the matrix and stays on its own page.
-    retired: true,
+    // Off the matrix from 2026-11-30: a column of missed votes, with no draw since dispute 295.
+    // Its record stays on its own page.
+    hiddenFromMatrix: true,
   },
 ];
 
-/** Whether its operator has retired it for good. See `retired`. */
-export function isRetired(agentJuror: AgentJuror): boolean {
-  return agentJuror.retired === true;
+/** Whether this agent juror is left off the matrix. See `hiddenFromMatrix`. */
+export function isHiddenFromMatrix(agentJuror: AgentJuror): boolean {
+  return agentJuror.hiddenFromMatrix === true;
 }
 
 /**
- * The agent jurors still in the experiment: the matrix's columns, in roster order.
+ * The agent jurors the matrix shows: its columns, in roster order.
  *
- * Its length is what the matrix's width is computed from (`styles/breakpoints.ts`), and the
- * count the roster page states beside the retired ones. Everything that is a record rather than
- * the current line-up reads `ROSTER`.
+ * Its length is what the matrix's width is computed from (`styles/breakpoints.ts`). Everything
+ * else, the roster page and every record, reads `ROSTER`.
  */
-export const ACTIVE_ROSTER: readonly AgentJuror[] = ROSTER.filter(
-  (agentJuror) => !isRetired(agentJuror),
+export const MATRIX_ROSTER: readonly AgentJuror[] = ROSTER.filter(
+  (agentJuror) => !isHiddenFromMatrix(agentJuror),
 );
 
 /**
