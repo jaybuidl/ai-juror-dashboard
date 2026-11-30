@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { arbitrumSource } from "../performance/arbitrum";
 import { formatMinutes } from "../performance/latency";
 import { formatAgo, SOURCES } from "../read-failure";
-import { ROSTER } from "../roster/agent-jurors";
+import { ACTIVE_ROSTER } from "../roster/agent-jurors";
 import {
   COMFORTABLE_COLUMN_PX,
   COMFORTABLE_GRID_MIN_PX,
@@ -19,6 +19,7 @@ import {
   pausedDisputes,
   pausedPerformance,
   READ_AT,
+  RETIRED_FIXTURE_ROSTER,
   referenceFailed,
   referencePending,
   referenceShort,
@@ -26,6 +27,8 @@ import {
   refused,
   renderAt,
   resolvingRoster,
+  retiredCourt,
+  retiredRoster,
   rewardsFailed,
   rewardsPending,
   rewardsShort,
@@ -87,11 +90,13 @@ describe("the matrix view", () => {
    * the width rather than a number of its own.
    */
   it("moves the grid minimum and the page measure together when the roster grows", () => {
-    expect(COMFORTABLE_GRID_MIN_PX).toBe(ROW_HEADER_PX + ROSTER.length * COMFORTABLE_COLUMN_PX);
+    expect(COMFORTABLE_GRID_MIN_PX).toBe(
+      ROW_HEADER_PX + ACTIVE_ROSTER.length * COMFORTABLE_COLUMN_PX,
+    );
 
     // What a seventh, eighth or ninth agent juror costs: one column each, and nothing taken from
     // the row header. The ticket's own figures — seven columns give 1476 and nine give 1772.
-    const withOneMore = ROW_HEADER_PX + (ROSTER.length + 1) * COMFORTABLE_COLUMN_PX;
+    const withOneMore = ROW_HEADER_PX + (ACTIVE_ROSTER.length + 1) * COMFORTABLE_COLUMN_PX;
     expect(withOneMore - COMFORTABLE_GRID_MIN_PX).toBe(COMFORTABLE_COLUMN_PX);
 
     renderAt("/");
@@ -341,6 +346,47 @@ describe("the totals above the matrix", () => {
     expect(screen.queryByRole("heading", { name: /time to appeal ·/i })).not.toBeInTheDocument();
     // A `0` here would be a claim about the court that nobody measured.
     expect(screen.queryByText("0")).not.toBeInTheDocument();
+  });
+});
+
+describe("a retired agent juror", () => {
+  const props = { roster: retiredRoster, performance: retiredCourt };
+
+  it("has no column on the matrix, while every other agent juror keeps theirs", () => {
+    renderAt("/", props);
+
+    expect(screen.queryByRole("columnheader", { name: /Blaise/ })).not.toBeInTheDocument();
+    for (const agentJuror of RETIRED_FIXTURE_ROSTER.filter((entry) => !entry.retired)) {
+      expect(
+        screen.getByRole("columnheader", { name: new RegExp(agentJuror.nickname) }),
+      ).toBeInTheDocument();
+    }
+  });
+
+  it("is not counted in the figures above the matrix", () => {
+    renderAt("/", props);
+
+    const whole = retiredCourt.performance;
+    if (whole === null) throw new Error("The captured court was measured");
+    const tile = screen.getByText("Agent jurors", { selector: "div" }).parentElement;
+    if (tile === null) throw new Error("The roster tile has a figure beside its label");
+    expect(within(tile).getByText(String(RETIRED_FIXTURE_ROSTER.length - 1))).toBeInTheDocument();
+
+    // Blaise is drawn in the capture, so the draws tile is short of the whole court by its draws.
+    const blaise = whole.marginals.find((marginal) => marginal.agentJuror.nickname === "Blaise");
+    expect(blaise?.draws).toBeGreaterThan(0);
+    const draws = screen.getByText("Draws", { selector: "div" }).parentElement;
+    if (draws === null) throw new Error("The draws tile has a figure beside its label");
+    expect(
+      within(draws).getByText(String(whole.totals.draws - (blaise?.draws ?? 0))),
+    ).toBeInTheDocument();
+  });
+
+  it("still has its own page, marked retired, with its record", () => {
+    renderAt("/agent-jurors/Blaise", props);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Blaise");
+    expect(screen.getByText("Retired")).toBeInTheDocument();
   });
 });
 

@@ -33,7 +33,7 @@ import type { ChainRead } from "../performance/useChainReads";
 import type { CourtPerformanceView } from "../performance/useCourtPerformance";
 import type { RawCourtParameters } from "../performance/windows";
 import { ReadFailure, SOURCES } from "../read-failure";
-import { ROSTER, resolvableEnsNameOf } from "../roster/agent-jurors";
+import { type AgentJuror, ROSTER, resolvableEnsNameOf } from "../roster/agent-jurors";
 import { rosterIdentity } from "../roster/ens";
 import type { RosterView } from "../roster/useRoster";
 import { DashboardRoutes, type DashboardRoutesProps } from "../routes";
@@ -586,6 +586,42 @@ export const offRosterCourt: CourtPerformanceView = {
     if (!result.success) throw new Error(`${result.code}: ${result.message}`);
     return result.data;
   })(),
+};
+
+/**
+ * The fixture roster with Blaise retired, and the captured court built over it.
+ *
+ * Blaise only for the test: the agent juror that really is retired was drawn after this court was
+ * captured, so retiring it here would take an empty column off the grid and prove nothing. Blaise
+ * is drawn throughout the capture.
+ */
+export const RETIRED_FIXTURE_ROSTER: readonly AgentJuror[] = FIXTURE_ROSTER.map((agentJuror) =>
+  agentJuror.nickname === "Blaise" ? { ...agentJuror, retired: true as const } : agentJuror,
+);
+
+export const retiredCourt: CourtPerformanceView = {
+  ...measured,
+  performance: (() => {
+    const result = buildCourtPerformance({
+      disputes: fixture as RawDispute[],
+      draws: drawFixture as RawDraw[],
+      parameters: parameterFixture as RawCourtParameters[],
+      rewards: rewardFixture as RawRewardShift[],
+      roster: RETIRED_FIXTURE_ROSTER,
+      drawsReadAt: null,
+    });
+    if (!result.success) throw new Error(`${result.code}: ${result.message}`);
+    return result.data;
+  })(),
+};
+
+export const retiredRoster: RosterView = {
+  entries: RETIRED_FIXTURE_ROSTER.map((agentJuror) => ({
+    agentJuror,
+    identity: rosterIdentity(agentJuror),
+  })),
+  isResolving: false,
+  isResolvedFromEns: true,
 };
 
 /** What every view has when the browser reports no connection: no error, and no read either. */

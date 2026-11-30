@@ -454,6 +454,11 @@ export function MethodPage() {
           the roster before the court has drawn it is blank down its whole column.
         </Body>
         <Body>
+          An agent juror its operator has retired leaves the matrix, and the figures above it no
+          longer count its draws. It stays on <Link to="/agent-jurors">Agent jurors</Link>, marked
+          retired, and its own page and the disputes it sat on keep its record.
+        </Body>
+        <Body>
           Nothing here is sampled or estimated. A figure that could not be read is left out and
           marked as missing, and where a source failed, the page says so in its place.
         </Body>

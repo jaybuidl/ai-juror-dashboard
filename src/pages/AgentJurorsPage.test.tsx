@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
+  ACTIVE_ROSTER,
   agentJurorPathOf,
   ROSTER,
   resolvableEnsNameOf,
@@ -25,6 +26,28 @@ describe("the agent-juror index", () => {
       expect(screen.getByText(agentJuror.nickname)).toBeInTheDocument();
     }
     expect(screen.getByText("Baskerville")).toBeInTheDocument();
+  });
+
+  it("keeps a retired agent juror on the list, marked, and counts it apart", () => {
+    renderAt("/agent-jurors");
+
+    const retired = ROSTER.length - ACTIVE_ROSTER.length;
+    expect(retired).toBeGreaterThan(0);
+    expect(
+      screen.getByText(
+        new RegExp(
+          `^${ACTIVE_ROSTER.length} agent jurors, each voting from its own account, and ${retired} retired`,
+        ),
+      ),
+    ).toBeInTheDocument();
+
+    const card = screen.getByRole("link", { name: "0x518f" }).closest("li");
+    if (card === null) throw new Error("Every agent juror has a card");
+    expect(card).toHaveTextContent("· Retired");
+    for (const agentJuror of ACTIVE_ROSTER) {
+      const active = screen.getByRole("link", { name: agentJuror.nickname }).closest("li");
+      expect(active, agentJuror.nickname).not.toHaveTextContent("Retired");
+    }
   });
 
   it("takes a visitor from a nickname to that agent juror's own view", () => {

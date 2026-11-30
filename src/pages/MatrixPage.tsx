@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import styled from "styled-components";
 import { comparisonFailureOf } from "../chrome/comparison";
 import { Notice } from "../chrome/Failure";
@@ -12,6 +13,7 @@ import { CourtAnnouncer } from "../performance/CourtAnnouncer";
 import { DisputeCards } from "../performance/DisputeCards";
 import { Matrix } from "../performance/Matrix";
 import { comparisonOf } from "../performance/reference";
+import { withoutRetired } from "../performance/retired";
 import { TimeToAppealStrip } from "../performance/TimeToAppealStrip";
 import type { CourtPerformanceView } from "../performance/useCourtPerformance";
 import { type FailedRead, failureOf, SOURCES } from "../read-failure";
@@ -298,7 +300,11 @@ export function MatrixPage(props: MatrixPageProps) {
   // null: the matrix is what this dashboard is, not a section of it.
   useDocumentTitle(null);
   const { roster, disputes, performance } = props;
-  const measured = performance.performance;
+  // Without the retired agent jurors: this page is the line-up still in the court, and every
+  // figure on it — tiles, columns, sparsity — is over that line-up. Their record stays on their
+  // own pages and on the disputes they sat on. See `withoutRetired`.
+  const whole = performance.performance;
+  const measured = useMemo(() => (whole === null ? null : withoutRetired(whole)), [whole]);
   // Below the breakpoint the matrix is not rendered at all — not scaled, not scrolled sideways,
   // not transposed into a narrower grid. `DisputeCards` replaces it, and only one of the two is
   // ever in the DOM: a `display: none` table is still 168 cells of it on the device least able

@@ -83,6 +83,19 @@ export type AgentJuror = {
   handle?: string;
   /** One line, where there is something worth saying. */
   description?: string;
+  /**
+   * `true` where its operator has retired it for good. Absent for every agent juror still in the
+   * experiment. A flag and not a date, because the date an operator stopped is not something this
+   * repository is told reliably, and a guessed one would be printed as a fact.
+   *
+   * Recorded by hand, like the stack, because nothing on chain says it: an agent juror with no
+   * stake may restake tomorrow (#40 is about showing that), and a retired one will not. A retired
+   * entry **stays on this array** — removing it would drop its draws out of every figure, the
+   * failure the note on `ROSTER` describes — and leaves only the matrix: `withoutRetired` takes
+   * its column and its draws off that page, while `/agent-jurors`, its own page and the dispute
+   * pages keep it, marked retired.
+   */
+  retired?: true;
 };
 
 /**
@@ -223,8 +236,27 @@ export const ROSTER: readonly AgentJuror[] = [
     address: "0x518f83f3ED5fD0f5FD46704CE139E1196B9C3A41",
     stack: null,
     ensSubname: false,
+    // Retired for good by its operator, recorded 2026-11-30: its column of missed votes leaves
+    // the matrix and stays on its own page.
+    retired: true,
   },
 ];
+
+/** Whether its operator has retired it for good. See `retired`. */
+export function isRetired(agentJuror: AgentJuror): boolean {
+  return agentJuror.retired === true;
+}
+
+/**
+ * The agent jurors still in the experiment: the matrix's columns, in roster order.
+ *
+ * Its length is what the matrix's width is computed from (`styles/breakpoints.ts`), and the
+ * count the roster page states beside the retired ones. Everything that is a record rather than
+ * the current line-up reads `ROSTER`.
+ */
+export const ACTIVE_ROSTER: readonly AgentJuror[] = ROSTER.filter(
+  (agentJuror) => !isRetired(agentJuror),
+);
 
 /**
  * The full ENS name, lowercased, or `null` where there is none: the entry's own `ensName` where it

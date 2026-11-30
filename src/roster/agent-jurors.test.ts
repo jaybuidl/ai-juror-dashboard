@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  ACTIVE_ROSTER,
   AGENT_JUROR_ENS_PARENT,
   agentJurorPathOf,
   ensNameOf,
   handleUrlOf,
+  isRetired,
   pathSegmentOf,
   ROSTER,
   resolvableEnsNameOf,
@@ -41,6 +43,15 @@ describe("the roster", () => {
       "0xd66b",
       "0x518f",
     ]);
+  });
+
+  /**
+   * Named, for the reason the list above is: retiring an agent juror takes its column off the
+   * matrix, and that should take an edit here to happen, not a stray flag.
+   */
+  it("retires exactly the agent jurors its operators have retired, and keeps them on the roster", () => {
+    expect(ROSTER.filter(isRetired).map((agentJuror) => agentJuror.nickname)).toEqual(["0x518f"]);
+    expect(ACTIVE_ROSTER).toEqual(ROSTER.filter((agentJuror) => !isRetired(agentJuror)));
   });
 
   it("identifies every agent juror by nickname and stack", () => {

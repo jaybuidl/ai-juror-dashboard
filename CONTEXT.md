@@ -56,6 +56,13 @@ asked who is on the roster. How many there are is `ROSTER.length` and never a li
 in any sentence in this repo is a claim about the day it was written.
 _Avoid_: panel, juror list
 
+**Retired**:
+An agent juror its operator has stopped for good, marked `retired: true` on its roster entry. It
+stays on the roster and keeps its record, on its own page and on the disputes it sat on, but has no
+column on the matrix and is not counted in the figures above it. Not the same as having no stake,
+which is a chain state that can change.
+_Avoid_: inactive, removed, unstaked
+
 **Panel**:
 Everyone the court drew for one dispute — one per draw, however many vote IDs each holds. It varies
 between disputes: dispute 155's panel was one juror holding all three votes, so its panel size is 1

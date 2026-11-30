@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { ROSTER } from "../roster/agent-jurors";
+import { ACTIVE_ROSTER } from "../roster/agent-jurors";
 
 /**
  * The one place a width at which the layout changes is written down.
@@ -19,7 +19,7 @@ import { ROSTER } from "../roster/agent-jurors";
  * The grid's own arithmetic, and why a styles module knows about the roster.
  *
  * How wide the matrix has to be is a question about how many agent jurors there are, so this
- * imports `ROSTER` rather than restating its length. It was a literal six for four tickets and
+ * imports `ACTIVE_ROSTER` rather than restating its length. It was a literal six for four tickets and
  * the day the court drew a seventh it became three wrong numbers at once — a `min-width` short
  * of what the columns declare, a breakpoint below where the grid stops fitting, and column
  * shares summing to 110%. None of the three throws (ticket 24).
@@ -55,7 +55,7 @@ export const COMFORTABLE_COLUMN_PX = 148;
  *
  * **Functions of a column count, not constants over the roster, because the two are not always the
  * same number.** The matrix draws `performance.agentJurors`, which the seam takes as a parameter;
- * `ROSTER` is what ships. They coincide in the browser and deliberately do not in the offline
+ * `ACTIVE_ROSTER` is what ships. They coincide in the browser and deliberately do not in the offline
  * suites, where a court is built over a shorter roster so the comfortable density is reachable at
  * all (`density.ts`). A `min-width` taken over `ROSTER.length` while the cells were counted over
  * something else is the second model of one grid that the shares below spent a ticket removing —
@@ -63,8 +63,9 @@ export const COMFORTABLE_COLUMN_PX = 148;
  * redistributing the surplus, so the row header renders wider than it declares and nothing says so.
  * jsdom lays nothing out, so no offline test could ever have caught it.
  *
- * The constants below are these functions at `ROSTER.length`, for the two callers that are about
- * the *shipped* page rather than about a grid in hand: the page measure in `View.tsx` and the media
+ * The constants below are these functions at `ACTIVE_ROSTER.length`, for the two callers that are
+ * about the *shipped* page rather than about a grid in hand — the active roster and not the whole
+ * one, because a retired agent juror has no column (`performance/retired.ts`): the page measure in `View.tsx` and the media
  * query in `breakpoints` below, neither of which has a column count to ask.
  */
 export function compactGridMinPx(columns: number): number {
@@ -76,7 +77,7 @@ export function comfortableGridMinPx(columns: number): number {
 }
 
 /** What the compact grid's columns and its row header come to. See `breakpoints.compactGrid`. */
-export const COMPACT_GRID_MIN_PX = compactGridMinPx(ROSTER.length);
+export const COMPACT_GRID_MIN_PX = compactGridMinPx(ACTIVE_ROSTER.length);
 
 /**
  * The same widths as shares of the table, because the compact grid is declared in percentages and
@@ -130,7 +131,7 @@ export function compactSharesOf(columns: number): { rowHeader: string; column: s
  * cell that declares them, `View.tsx` measures the page from this constant, and `densityOf` gained
  * the column axis that decides whether this density is drawn at all. There is no six left in it.
  */
-export const COMFORTABLE_GRID_MIN_PX = comfortableGridMinPx(ROSTER.length);
+export const COMFORTABLE_GRID_MIN_PX = comfortableGridMinPx(ACTIVE_ROSTER.length);
 
 /**
  * What the page's chrome takes either side of the grid, measured rather than derived.
