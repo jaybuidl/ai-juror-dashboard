@@ -262,8 +262,8 @@ out of this repo.
   characters of the nickname, so both read "0x". The nickname beside each tells them apart; a
   fallback that skips a hex prefix would be the fix if that proves not enough.
 - **Eleven columns, then ten.** The compact floor was 440 + 11 × 104 = 1584px and its breakpoint
-  1680px, so every ordinary desktop scrolled the matrix in its own box. Leaving one off brought
-  it to ten (1480px) by leaving `0x518f` off the matrix. Ticket 25 measured nine.
+  1680px, so every ordinary desktop scrolled the matrix in its own box. Leaving `0x518f` off the
+  matrix brought it to ten (1480px). Ticket 25 measured nine.
 
 ## Agent jurors left off the matrix stay on the roster
 
