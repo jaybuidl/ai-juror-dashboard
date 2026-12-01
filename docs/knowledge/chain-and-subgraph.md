@@ -91,8 +91,8 @@ this file is the full account.
   unique committed vote IDs in every court 34 dispute from 152. Its `ClassicRound.totalCommited`
   is never set (0 on every round, read 2026-12-01), so the subgraph cannot show the double count;
   only the `CommitCast` logs can. The timeline draws every commitment in a round, a second one as
-  "committed again" (#48). Otherwise the bot's wait after the last reveal was a median 7.2m (max 13.5m); only 181 and 198 (a committed vote never revealed)
-  ran the vote window out. `/method#latency` says this; time to appeal keeps the wait in.
+  "committed again" (#48). Otherwise the bot's wait after the last reveal was a median 7.2m (max
+  13.5m); only 181 and 198 (a committed vote never revealed) ran the vote window out. `/method#latency` says this; time to appeal keeps the wait in.
 - **An appeal's funding is in the core subgraph, per round.** `Answer.paidFee` and `Answer.funded`
   on each `ClassicRound`'s `answers` are what each side raised and whether it reached its fee, and
   `ClassicRound.contributions` (contributor, amount, choice) are who made it up; there is also
