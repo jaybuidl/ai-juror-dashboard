@@ -229,12 +229,27 @@ export function MethodPage() {
         <Body>
           <Term>Time to appeal</Term> is the figure at the top of the matrix page, and it is the one
           figure here that measures speed. It is the seconds from the moment a dispute was created
-          to the moment its first round's appeal period opened, when every vote in that round was in
+          to the moment its first round's appeal period opened, when voting in that round was over
           and the parties could see the result. It is measured per dispute rather than per draw. It
           spans the evidence, commit and vote periods, so it includes the time the court spent
           drawing a panel as well as the time the panel took to act. Only the first round counts,
           whatever rounds follow. A dispute that has not reached its appeal period yet has no time
           to appeal; it is not plotted, and the plot says how many such disputes there are.
+        </Body>
+        {/* Figures read off court 34 on 2026-11-30 (212 disputes, 152 onward): last reveal to
+            appeal opening, median 7.2m, at most 13.5m where the vote period closed early. 181 is
+            the deployed kit's re-commit bug, in docs/knowledge/chain-and-subgraph.md. */}
+        <Body>
+          Part of a time to appeal is spent waiting for a period to be advanced. A period does not
+          move on by itself once its time is up or its jurors have all acted: someone has to advance
+          it. That is usually the Kleros bot, the court's keeper, which up to 30 November 2026 came
+          round about every ten minutes, whether the commit, the vote or the appeal period was due
+          to open. Over that time the appeal period opened a median of 7 minutes after a panel's
+          last reveal, and in all but two disputes never more than 14. In those two it took 29
+          minutes, because the vote period could not close early and ran its full 30: in dispute 198
+          a committed vote was never revealed, and in dispute 181 the court's dispute kit counted a
+          juror's commitment twice when it committed again, so the reveals could never match the
+          count. The wait is left in, because the parties wait for it too.
         </Body>
         <Body>
           Commit and reveal latency are not shown anywhere on this dashboard.{" "}
