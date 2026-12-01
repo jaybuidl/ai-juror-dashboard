@@ -1,5 +1,5 @@
 import type { AgentJuror } from "../roster/agent-jurors";
-import { commitAt, commitKey, commitsByDraw } from "./commitments";
+import { commitKey, commitsByDraw, commitsIn } from "./commitments";
 import type { RawDisputeChain, RawPeriodOpening } from "./dispute-chain";
 import { type DisputeReading, hasRevealed, type PeriodRun } from "./dispute-detail";
 import type { MatrixRow } from "./performance";
@@ -64,7 +64,13 @@ export type TimelineEntry =
   | { kind: "opened"; at: number; by: Opener }
   /** The appeal period closing, which is the execution period opening. */
   | { kind: "closed"; at: number; by: Opener }
-  | { kind: "committed"; agentJuror: AgentJuror; at: Moment }
+  /**
+   * `nth` counts the draw's commitments in the round from 0; every one past the first is a
+   * `CommitCast` after a draw's first in the same round. The deployed kit lets a
+   * juror commit the same vote ID again and counts each one, so a second can be a fact about the
+   * period (#48); it can also be a draw's other vote IDs, committed in a second transaction.
+   */
+  | { kind: "committed"; agentJuror: AgentJuror; at: Moment; nth: number }
   | { kind: "revealed"; agentJuror: AgentJuror; at: Moment };
 
 export type DisputeTimeline = {
@@ -250,21 +256,26 @@ export function buildDisputeTimeline({
 
     // A commitment on chain is shown whether or not the subgraph has caught up with it, and one
     // the subgraph reports is shown whether or not the chain read found it.
-    const committedAt = commitAt(commits.get(commitKey(dispute.id, agentJuror.address)), round);
+    const committedAt = commitsIn(commits.get(commitKey(dispute.id, agentJuror.address)), round);
     if (draw.committed) {
       expected.commits += 1;
-      if (committedAt === null && settled) missing.commits += 1;
+      if (committedAt.length === 0 && settled) missing.commits += 1;
     }
-    if (committedAt !== null || draw.committed) {
+    if (committedAt.length > 0) {
+      committedAt.forEach((seconds, nth) => {
+        lanes.commit.push({
+          kind: "committed",
+          agentJuror,
+          at: { kind: "at", seconds },
+          nth,
+        });
+      });
+    } else if (draw.committed) {
       lanes.commit.push({
         kind: "committed",
         agentJuror,
-        at:
-          committedAt !== null
-            ? { kind: "at", seconds: committedAt }
-            : settled
-              ? { kind: "not-found" }
-              : { kind: "pending" },
+        at: settled ? { kind: "not-found" } : { kind: "pending" },
+        nth: 0,
       });
     }
 
@@ -294,7 +305,8 @@ export function buildDisputeTimeline({
  * What the court read says a dispute has reached, as far as its chain record can change: its
  * round, its period, and how many of its agent juror draws have committed. The chain read is keyed
  * on it (`useDisputeChain`), so a new opening or a new commitment is read when the subgraph
- * reports it, and not on a clock.
+ * reports it, and not on a clock. A juror committing again changes none of the three, so that
+ * commitment appears once the period moves on, not while commit is still open (#48).
  *
  * The round is part of it because a period and a count recur on appeal. Without it, round 1's
  * commit period would land on a key round 0 already filled, and react-query would serve that

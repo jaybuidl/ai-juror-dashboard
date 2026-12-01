@@ -70,7 +70,7 @@ function line(entry: TimelineEntry): string {
       return `${entry.at} ${entry.kind} by ${entry.by.kind === "agent-juror" ? entry.by.agentJuror.nickname : entry.by.kind}`;
     case "committed":
     case "revealed":
-      return `${entry.at.kind === "at" ? entry.at.seconds : entry.at.kind} ${entry.agentJuror.nickname} ${entry.kind}`;
+      return `${entry.at.kind === "at" ? entry.at.seconds : entry.at.kind} ${entry.agentJuror.nickname} ${entry.kind}${entry.kind === "committed" && entry.nth > 0 ? " again" : ""}`;
   }
 }
 
@@ -326,6 +326,34 @@ describe("buildDisputeTimeline", () => {
 
     expect(lanes.commit.map(line)).toContain("1787298443 Blaise committed");
     expect(expected.commits).toBe(3);
+  });
+
+  it("shows an agent juror's second commitment in the round as committing again", () => {
+    // Dispute 181's shape on 156's record: 007 commits a second time before the vote period
+    // opens. The deployed kit counts both, so the second is a fact about the period (#48).
+    const recommitted: RawDisputeChain = {
+      ...chain156,
+      commits: [
+        ...chain156.commits,
+        {
+          disputeID: "156",
+          juror: "0x245314a76FC9b8e48Fea7Abb3B9B07E34E13d8C6",
+          timestamp: "1787298900",
+        },
+      ],
+    };
+    const { lanes, expected, missing } = timeline(recommitted);
+
+    expect(lanes.commit.map(line)).toEqual([
+      "1787298120 opened by kleros-bot",
+      "1787298223 Daemonhill committed",
+      "1787298252 007 committed",
+      "1787298443 Blaise committed",
+      "1787298857 Columbo committed",
+      "1787298900 007 committed again",
+    ]);
+    expect(expected.commits).toBe(4);
+    expect(missing.commits).toBe(0);
   });
 
   it("leaves out a draw from another round than the one the strip is about", () => {

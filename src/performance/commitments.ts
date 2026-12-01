@@ -20,7 +20,7 @@ import type { DisputeRound } from "../disputes/disputes";
  *
  * Strings, like every other raw shape here, so the join validates them itself and a captured
  * payload stays plain JSON. There is no round on the event: an agent juror drawn again on appeal
- * commits again under the same dispute-and-juror key, which is why `commitAt` selects by round.
+ * commits again under the same dispute-and-juror key, which is why `commitsIn` selects by round.
  */
 export type RawCommitCast = {
   disputeID: string;
@@ -42,7 +42,7 @@ export function commitKey(disputeId: number, address: string): string {
  * Every commitment read, keyed by dispute and lowercased address, each key's moments ascending.
  *
  * Several moments can share a key: the event carries no round, and an agent juror drawn again on
- * appeal commits again. They are sorted so `commitAt` can pick the one belonging to a round.
+ * appeal commits again. They are sorted so `commitsIn` can pick the ones belonging to a round.
  */
 export function commitsByDraw(commits: readonly RawCommitCast[]): Map<string, number[]> {
   const byDraw = new Map<string, number[]>();
@@ -64,25 +64,33 @@ export function commitsByDraw(commits: readonly RawCommitCast[]): Map<string, nu
 }
 
 /**
- * When a draw committed, out of every commitment its agent juror published in the dispute.
+ * Every commitment a draw published in its round, oldest first: the moments in the round's commit
+ * period, from its opening to the vote period's (or without an end while commit is still open).
  *
- * The earliest one at or after this round's commit period opened. A later round opens later, so
- * that is this round's first commitment and no earlier round's — and choosing this way makes a
- * negative latency structurally impossible rather than something to detect afterwards. A
- * commitment that predates the round is an earlier round's, which is why this returns null
- * rather than failing.
+ * A later round opens its commit period after this round's vote period opened, so the window
+ * holds this round's commitments and no other round's — and bounding it this way makes a negative
+ * latency structurally impossible rather than something to detect afterwards. A commitment that
+ * predates the round is an earlier round's, which is why this returns an empty list rather than
+ * failing.
  *
- * The *first*, which is the moment the cell's `◐` stage begins. The deployed kit does not stop a
- * juror committing again in the same period (`_castCommit` overwrites), nor committing two vote
- * IDs in two transactions; either would leave a later log this does not show. Neither has
- * happened in court 34, and the subgraph's own `commited` flag turns on at the first.
+ * All of them, and not only the first. The deployed kit (v0.12.0) lets a juror commit the same
+ * vote ID again (`_castCommit` overwrites the hash) and counts each call toward `totalCommitted`,
+ * so a second commitment is what closes a commit period early and holds a vote period open.
+ * Dispute 181 is the case: 007 committed vote ID 2 at 19:22:20 and again at 19:24:41 (#48). A
+ * later log can also be a draw of several vote IDs committed in two transactions, each counted
+ * once; the vote IDs are not kept, so the two are not told apart, and either is a commitment the
+ * juror published again. The first is still the moment the cell's `◐` stage begins, and the one
+ * the subgraph's own `commited` flag turns on at.
  */
-export function commitAt(
+export function commitsIn(
   moments: readonly number[] | undefined,
   round: DisputeRound | undefined,
-): number | null {
-  if (moments === undefined || round === undefined || round.commitOpenedAt === null) return null;
+): number[] {
+  if (moments === undefined || round === undefined || round.commitOpenedAt === null) return [];
 
   const opened = round.commitOpenedAt;
-  return moments.find((moment) => moment >= opened) ?? null;
+  // At the vote opening and not before it: a commitment and the `passPeriod` after it can share a
+  // block, and so a second.
+  const closed = round.voteOpenedAt ?? Number.POSITIVE_INFINITY;
+  return moments.filter((moment) => moment >= opened && moment <= closed);
 }
