@@ -377,6 +377,10 @@ function EntryRow({
                 screen reader and not drawn (#34): the glyph is hidden from it. */}
             <Glyph aria-hidden="true">{entry.kind === "committed" ? "◐" : "●"}</Glyph>{" "}
             <Name>{nameOf(entry.agentJuror)}</Name> <VisuallyHidden>{entry.kind}</VisuallyHidden>
+            {/* A second commitment is drawn as one, since the glyph alone would read as a
+                duplicate line: the deployed kit counts each, which is what held dispute 181's
+                vote period open (#48). */}
+            {entry.kind === "committed" && entry.again && <> again</>}
           </What>
         </Entry>
       );
@@ -643,6 +647,8 @@ function keyOf(entry: TimelineEntry): string {
     case "closed":
       return entry.kind;
     case "committed":
+      // Two commitments by one agent juror are two lines, so the moment is part of the key.
+      return `${entry.kind}:${entry.agentJuror.address}:${entry.at.kind === "at" ? entry.at.seconds : entry.at.kind}`;
     case "revealed":
       return `${entry.kind}:${entry.agentJuror.address}`;
   }

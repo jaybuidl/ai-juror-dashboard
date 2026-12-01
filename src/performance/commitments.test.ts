@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DisputeRound } from "../disputes/disputes";
-import { commitAt, commitKey, commitsByDraw, type RawCommitCast } from "./commitments";
+import { commitKey, commitsByDraw, commitsIn, type RawCommitCast } from "./commitments";
 
 /**
  * The join between a commitment's log and the draw that published it, which the dispute timeline
@@ -14,11 +14,15 @@ function rawCommit(overrides: Partial<RawCommitCast> = {}): RawCommitCast {
   return { disputeID: "163", juror: BLAISE, timestamp: "1787342880", ...overrides };
 }
 
-function round(index: number, commitOpenedAt: number | null): DisputeRound {
+function round(
+  index: number,
+  commitOpenedAt: number | null,
+  voteOpenedAt: number | null = null,
+): DisputeRound {
   return {
     index,
     commitOpenedAt,
-    voteOpenedAt: null,
+    voteOpenedAt,
     appealOpenedAt: null,
     executionOpenedAt: null,
   } as DisputeRound;
@@ -47,21 +51,30 @@ describe("commitsByDraw", () => {
   });
 });
 
-describe("commitAt", () => {
-  it("takes the earliest commitment at or after the round's commit period opened", () => {
+describe("commitsIn", () => {
+  it("takes the commitments in the round's commit period, and no other round's", () => {
     // The log carries a dispute and a juror and no round, so an agent juror drawn twice has two
     // commitments under one key. Taking the wrong one dates a round-1 draw against round 0.
-    expect(commitAt([40, 1030], round(1, 1000))).toBe(1030);
-    expect(commitAt([40, 1030], round(0, 1))).toBe(40);
+    expect(commitsIn([40, 1030], round(1, 1000))).toEqual([1030]);
+    expect(commitsIn([40, 1030], round(0, 1, 500))).toEqual([40]);
+  });
+
+  it("keeps a second commitment in the same round, oldest first", () => {
+    // Dispute 181: 007 committed vote ID 2 at 19:22:20 and again at 19:24:41 (#48).
+    expect(commitsIn([1030, 1171], round(0, 1000, 2000))).toEqual([1030, 1171]);
+  });
+
+  it("keeps a commitment in the same second as the vote period opening", () => {
+    expect(commitsIn([500], round(0, 1, 500))).toEqual([500]);
   });
 
   it("never selects a commitment that predates the round, so nothing is ever negative", () => {
-    expect(commitAt([1787342000], round(0, 1787342856))).toBeNull();
+    expect(commitsIn([1787342000], round(0, 1787342856))).toEqual([]);
   });
 
   it("has nothing to say about a round whose commit period has not opened", () => {
-    expect(commitAt([1787342880], round(0, null))).toBeNull();
-    expect(commitAt([1787342880], undefined)).toBeNull();
-    expect(commitAt(undefined, round(0, 1))).toBeNull();
+    expect(commitsIn([1787342880], round(0, null))).toEqual([]);
+    expect(commitsIn([1787342880], undefined)).toEqual([]);
+    expect(commitsIn(undefined, round(0, 1))).toEqual([]);
   });
 });

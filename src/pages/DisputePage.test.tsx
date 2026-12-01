@@ -1034,6 +1034,30 @@ describe("the timeline (ADR-0012)", () => {
     expect(drawnLines(lane).some((line) => /committed/.test(line))).toBe(false);
   });
 
+  it("draws a second commitment by the same agent juror as committing again", () => {
+    // Dispute 181: 007 committed vote ID 2 twice, and the deployed kit counted both (#48).
+    renderDispute({
+      chain: answered({
+        ...DISPUTE_156_CHAIN,
+        commits: [
+          ...DISPUTE_156_CHAIN.commits,
+          {
+            disputeID: "156",
+            juror: "0x245314a76FC9b8e48Fea7Abb3B9B07E34E13d8C6",
+            timestamp: "1787298900",
+          },
+        ],
+      }),
+    });
+    const lane = screen.getByRole("list", { name: "Commit period" });
+    const lines = within(lane).getAllByRole("listitem");
+
+    expect(lines).toHaveLength(6);
+    expect(lines.at(-1)?.textContent?.replace(/\s+/g, " ").trim()).toBe(
+      "07:55:00 ◐ 007 committed again",
+    );
+  });
+
   it("calls any other account off the roster an off-roster account, never by its address", () => {
     // Whoever called `passPeriod` is not an agent juror this dashboard follows, nor the court's
     // own bot, and an address is the personal data it does not hold.

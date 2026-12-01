@@ -1,5 +1,5 @@
 import type { AgentJuror } from "../roster/agent-jurors";
-import { commitAt, commitKey, commitsByDraw } from "./commitments";
+import { commitKey, commitsByDraw, commitsIn } from "./commitments";
 import type { RawDisputeChain, RawPeriodOpening } from "./dispute-chain";
 import { type DisputeReading, hasRevealed, type PeriodRun } from "./dispute-detail";
 import type { MatrixRow } from "./performance";
@@ -64,7 +64,11 @@ export type TimelineEntry =
   | { kind: "opened"; at: number; by: Opener }
   /** The appeal period closing, which is the execution period opening. */
   | { kind: "closed"; at: number; by: Opener }
-  | { kind: "committed"; agentJuror: AgentJuror; at: Moment }
+  /**
+   * `again` is every commitment after a draw's first in the same round: the deployed kit lets a
+   * juror commit again and counts each one, so a second is a fact about the period (#48).
+   */
+  | { kind: "committed"; agentJuror: AgentJuror; at: Moment; again: boolean }
   | { kind: "revealed"; agentJuror: AgentJuror; at: Moment };
 
 export type DisputeTimeline = {
@@ -250,21 +254,26 @@ export function buildDisputeTimeline({
 
     // A commitment on chain is shown whether or not the subgraph has caught up with it, and one
     // the subgraph reports is shown whether or not the chain read found it.
-    const committedAt = commitAt(commits.get(commitKey(dispute.id, agentJuror.address)), round);
+    const committedAt = commitsIn(commits.get(commitKey(dispute.id, agentJuror.address)), round);
     if (draw.committed) {
       expected.commits += 1;
-      if (committedAt === null && settled) missing.commits += 1;
+      if (committedAt.length === 0 && settled) missing.commits += 1;
     }
-    if (committedAt !== null || draw.committed) {
+    if (committedAt.length > 0) {
+      committedAt.forEach((seconds, nth) => {
+        lanes.commit.push({
+          kind: "committed",
+          agentJuror,
+          at: { kind: "at", seconds },
+          again: nth > 0,
+        });
+      });
+    } else if (draw.committed) {
       lanes.commit.push({
         kind: "committed",
         agentJuror,
-        at:
-          committedAt !== null
-            ? { kind: "at", seconds: committedAt }
-            : settled
-              ? { kind: "not-found" }
-              : { kind: "pending" },
+        at: settled ? { kind: "not-found" } : { kind: "pending" },
+        again: false,
       });
     }
 
