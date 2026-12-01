@@ -77,6 +77,20 @@ this file is the full account.
   appeal. The timeline names it "the Kleros bot" (`KLEROS_BOT` in `dispute-timeline.ts`); it is
   infrastructure, not a person, so naming it breaks no privacy rule. Dispute 160's commit and vote
   were opened by `0x9e51…d30a`, which nobody has identified, so it stays "an off-roster account".
+- **A period closes early only on the dispute kit's say-so, and the deployed kit double-counts a
+  re-commit.** Commit passes early only when `totalCommitted == votes.length`; vote passes early
+  (hidden votes) when `totalVoted == totalCommitted`, so a juror who never committed costs the full
+  commit window but does not hold the vote period open, and one who committed and never revealed
+  does. Court 34's kit (proxy `0x70B4…5421`) runs implementation `version()` 0.12.0, whose
+  `castCommit` does `totalCommitted += _voteIDs.length`, so committing the same vote ID twice counts
+  twice. **Dispute 181** is the one case (read 2026-11-30): vote ID 2 committed twice (blocks
+  498333623 and 498334186), vote ID 1 never. The count reached 5 with 4 committed, so commit closed
+  early (31m of 45m) on a juror who had not committed, and vote could never close early (4 reveals
+  against 5) and ran its full 30m. Upstream fixed it with a per-vote `commitCount` (first tagged
+  2.0.0-rc.1), not deployed. The subgraph's `commited` flags are right: they matched the on-chain
+  unique committed vote IDs in every court 34 dispute from 152. Otherwise the bot's wait after the
+  last reveal was a median 7.2m (max 13.5m); only 181 and 198 (a committed vote never revealed)
+  ran the vote window out. `/method#latency` says this; time to appeal keeps the wait in.
 - **An appeal's funding is in the core subgraph, per round.** `Answer.paidFee` and `Answer.funded`
   on each `ClassicRound`'s `answers` are what each side raised and whether it reached its fee, and
   `ClassicRound.contributions` (contributor, amount, choice) are who made it up; there is also
