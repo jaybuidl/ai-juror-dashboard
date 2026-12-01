@@ -378,9 +378,9 @@ function EntryRow({
             <Glyph aria-hidden="true">{entry.kind === "committed" ? "◐" : "●"}</Glyph>{" "}
             <Name>{nameOf(entry.agentJuror)}</Name> <VisuallyHidden>{entry.kind}</VisuallyHidden>
             {/* A second commitment is drawn as one, since the glyph alone would read as a
-                duplicate line: the deployed kit counts each, which is what held dispute 181's
-                vote period open (#48). */}
-            {entry.kind === "committed" && entry.again && <> again</>}
+                duplicate line. The deployed kit counts a re-commit twice, which is what held
+                dispute 181's vote period open (#48). */}
+            {entry.kind === "committed" && entry.nth > 0 && <> again</>}
           </What>
         </Entry>
       );
@@ -647,8 +647,8 @@ function keyOf(entry: TimelineEntry): string {
     case "closed":
       return entry.kind;
     case "committed":
-      // Two commitments by one agent juror are two lines, so the moment is part of the key.
-      return `${entry.kind}:${entry.agentJuror.address}:${entry.at.kind === "at" ? entry.at.seconds : entry.at.kind}`;
+      // One agent juror can commit twice, even in the same second, and both are lines (#48).
+      return `${entry.kind}:${entry.agentJuror.address}:${entry.nth}`;
     case "revealed":
       return `${entry.kind}:${entry.agentJuror.address}`;
   }

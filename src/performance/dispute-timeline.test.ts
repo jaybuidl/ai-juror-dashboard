@@ -70,7 +70,7 @@ function line(entry: TimelineEntry): string {
       return `${entry.at} ${entry.kind} by ${entry.by.kind === "agent-juror" ? entry.by.agentJuror.nickname : entry.by.kind}`;
     case "committed":
     case "revealed":
-      return `${entry.at.kind === "at" ? entry.at.seconds : entry.at.kind} ${entry.agentJuror.nickname} ${entry.kind}${entry.kind === "committed" && entry.again ? " again" : ""}`;
+      return `${entry.at.kind === "at" ? entry.at.seconds : entry.at.kind} ${entry.agentJuror.nickname} ${entry.kind}${entry.kind === "committed" && entry.nth > 0 ? " again" : ""}`;
   }
 }
 

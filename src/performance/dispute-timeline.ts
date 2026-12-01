@@ -65,10 +65,12 @@ export type TimelineEntry =
   /** The appeal period closing, which is the execution period opening. */
   | { kind: "closed"; at: number; by: Opener }
   /**
-   * `again` is every commitment after a draw's first in the same round: the deployed kit lets a
-   * juror commit again and counts each one, so a second is a fact about the period (#48).
+   * `nth` counts the draw's commitments in the round from 0; every one past the first is a
+   * `CommitCast` after a draw's first in the same round. The deployed kit lets a
+   * juror commit the same vote ID again and counts each one, so a second can be a fact about the
+   * period (#48); it can also be a draw's other vote IDs, committed in a second transaction.
    */
-  | { kind: "committed"; agentJuror: AgentJuror; at: Moment; again: boolean }
+  | { kind: "committed"; agentJuror: AgentJuror; at: Moment; nth: number }
   | { kind: "revealed"; agentJuror: AgentJuror; at: Moment };
 
 export type DisputeTimeline = {
@@ -265,7 +267,7 @@ export function buildDisputeTimeline({
           kind: "committed",
           agentJuror,
           at: { kind: "at", seconds },
-          again: nth > 0,
+          nth,
         });
       });
     } else if (draw.committed) {
@@ -273,7 +275,7 @@ export function buildDisputeTimeline({
         kind: "committed",
         agentJuror,
         at: settled ? { kind: "not-found" } : { kind: "pending" },
-        again: false,
+        nth: 0,
       });
     }
 
@@ -303,7 +305,8 @@ export function buildDisputeTimeline({
  * What the court read says a dispute has reached, as far as its chain record can change: its
  * round, its period, and how many of its agent juror draws have committed. The chain read is keyed
  * on it (`useDisputeChain`), so a new opening or a new commitment is read when the subgraph
- * reports it, and not on a clock.
+ * reports it, and not on a clock. A juror committing again changes none of the three, so that
+ * commitment appears once the period moves on, not while commit is still open (#48).
  *
  * The round is part of it because a period and a count recur on appeal. Without it, round 1's
  * commit period would land on a key round 0 already filled, and react-query would serve that
