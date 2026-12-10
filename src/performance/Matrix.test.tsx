@@ -477,7 +477,7 @@ describe("Matrix", () => {
     if (cell === null) throw new Error("no cell for the ×3");
     expect(within(cell).getByText(", 3 vote IDs")).toBeInTheDocument();
     expect(cell.textContent).toMatch(/Revealed, 3 vote IDs×3$|Coherent, 3 vote IDs×3$/);
-    for (const glyph of within(cell).getAllByText(/^[✓=✕∅⋯◐●?]$/)) {
+    for (const glyph of within(cell).getAllByText(/^([✓=✕∅?]|○○|●○|●●)$/)) {
       expect(glyph).toHaveAttribute("aria-hidden", "true");
     }
     // ×1 on forty-odd cells would be noise, so it is absent rather than quiet.
@@ -557,9 +557,9 @@ describe("Matrix", () => {
     // names all three where it once named the family as "Acting". The legend is the one
     // outside the grid.
     for (const [glyph, word] of [
-      ["⋯", "Awaiting"],
-      ["◐", "Committed"],
-      ["●", "Revealed"],
+      ["○○", "Awaiting"],
+      ["●○", "Committed"],
+      ["●●", "Revealed"],
     ] as const) {
       const keys = screen.getAllByText(word).filter((node) => !node.closest("table"));
       expect(keys).toHaveLength(1);
@@ -568,7 +568,7 @@ describe("Matrix", () => {
     // Dispute 165 is revealed and unruled, so the grid draws the third stage.
     const row = rowFor(165);
     if (row === null) throw new Error("no row for dispute 165");
-    expect(within(row).getAllByText("●").length).toBeGreaterThan(0);
+    expect(within(row).getAllByText("●●").length).toBeGreaterThan(0);
   });
 
   it("renders the states with no example in the data, from a model that says so", () => {
@@ -639,7 +639,7 @@ describe("Matrix", () => {
     // Until ADR-0011 this was the ⋯ every live stage shared, told apart only by a dash or a
     // time beside it. The stage is the glyph now, and the time is gone.
     expect(grid().getByText("Committed")).toBeInTheDocument();
-    expect(grid().getByText("◐")).toBeInTheDocument();
+    expect(grid().getByText("●○")).toBeInTheDocument();
     expect(grid().queryByText("—")).not.toBeInTheDocument();
     expect(grid().queryByText("50s")).not.toBeInTheDocument();
   });
@@ -674,7 +674,7 @@ describe("Matrix", () => {
     const cell = grid().getByText("Awaiting").closest("td");
     if (cell === null) throw new Error("no cell for the awaiting draw");
 
-    expect(within(cell).getByText("⋯")).toBeInTheDocument();
+    expect(within(cell).getByText("○○")).toBeInTheDocument();
     expect(dashedEdgesOf(cell)).toHaveLength(1);
     expect(getComputedStyle(cell).boxShadow).toBe("none");
 

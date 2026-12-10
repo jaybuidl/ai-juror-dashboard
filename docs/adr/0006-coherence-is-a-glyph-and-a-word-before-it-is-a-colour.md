@@ -2,6 +2,8 @@
 
 _Amended by [ADR-0011](0011-a-cell-shows-what-a-draw-did-not-when.md) (2026-11-20): each live stage has its own glyph, and the cell carries no latency._
 
+_Amended 2026-12-10 ([#50](https://github.com/jaybuidl/ai-juror-dashboard/issues/50)): a draw still acting is violet, not mint, and its three stages are step pips: `○○`, `●○`, `●●`. Mint stays the live dispute's own colour, on its row flag and rail._
+
 `DESIGN_PROMPT.md:202` is a constraint, not a preference: "coherence must never be encoded by colour
 alone." The line after it explains why the constraint bites — "Numbers must be scannable in a dense
 grid. Typography carries a lot of weight here." Every cell state therefore leads with a glyph and a
@@ -20,10 +22,19 @@ added Tied:
 - `✕` **Diverged**, amber (`--amber-400`) — voted against the ruling of a dispute that did not tie.
 - `∅` **No vote**, rose (`--rose-400`) — drawn and failed to act. The only loud state. No example in
   44 draws.
-- `⋯` **Awaiting**, `◐` **Committed** or `●` **Revealed**, mint (`--mint-400`) — live, still
-  acting, one glyph per stage since ADR-0011 (they shared `⋯` until the cell lost the latency that
-  told them apart). An awaiting draw, which has done nothing yet, is dashed, never left blank,
-  because blank means something else here.
+- `○○` **Awaiting**, `●○` **Committed** or `●●` **Revealed**, violet (`--violet-400`, lifted in
+  `contrast.css`) — live, still acting, one glyph per stage since ADR-0011 (they shared `⋯` until
+  the cell lost the latency that told them apart). An awaiting draw, which has done nothing yet, is
+  dashed, never left blank, because blank means something else here.
+
+  They were `⋯`, `◐` and `●` in mint until 2026-12-10 (#50). Two things went wrong with that in
+  use, both on the compact matrix. A revealed vote was a mint dot in a filled mint tile, and mint
+  reads as success: a page that had not yet ruled looked more approved than the coherent `✓`s it
+  turned into, so the few `✕`s that arrived with the ruling looked like divergence appearing from
+  nowhere. And at 12px `◐` and `●` are both a dot. Two pips, filled one per step, cannot be miscounted
+  at any size and none of them looks like a verdict. Violet rather than a grey because grey reads
+  as disabled, and this is a vote in progress. Mint stays the dispute's: the row flag and rail say
+  the dispute is live, and the cell says how far this one vote has got.
 - **Not drawn** — no glyph, no word, no colour, no tile and no border: one 3px dot so the matrix
   keeps its rhythm. 34 of 78 cells.
 
@@ -79,7 +90,7 @@ or in the accessible name of the thing that lost it. A state carried by hue alon
 neither reduction is allowed to reach.
 
 Every state must survive greyscale, which is testable rather than aspirational: with hue removed,
-the five must stay distinguishable by glyph, word, weight, fill and border alone.
+every state must stay distinguishable by glyph, word, weight, fill and border alone.
 
 Colour is the second signal, never the only one, and never the only difference between two states.
 A sixth state has since arrived and obeys the rule: ticket 13's **Unknown**, for a dispute whose

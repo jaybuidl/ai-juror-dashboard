@@ -141,9 +141,10 @@ const card = ground("--surface-card");
 /**
  * The grounds a string in this dashboard is actually drawn on.
  *
- * Not every combination the tokens permit — the ones the components produce. A wash is only ever
- * painted over the page or over a card here, and the glow is the ground for the top 720px of
- * every view because `Shell.tsx` puts it behind `Content`.
+ * Not every combination the tokens permit — the ones the components produce. A wash is painted
+ * over the page or over a card, with one exception: a draw still acting is a violet wash inside a
+ * live row, which is itself mint at half strength (#50). The glow is the ground for the top 720px
+ * of every view because `Shell.tsx` puts it behind `Content`.
  */
 const SURFACES: Record<string, Rgb> = {
   page,
@@ -158,6 +159,7 @@ const SURFACES: Record<string, Rgb> = {
   "rose wash over card": ground("--wash-rose", card),
   "mint wash over card": ground("--wash-mint", card),
   "violet wash over card": ground("--wash-violet", card),
+  "violet wash over a live row": liveCell(),
   // The glow's peak, which is the only point on a gradient worth asserting: everywhere else on
   // it is lighter ink over a darker ground and therefore passes if the peak does.
   "glow peak over page": glowOver(page),
@@ -171,6 +173,16 @@ const SURFACES: Record<string, Rgb> = {
   "mint wash over glow": ground("--wash-mint", glowOver(page)),
   "inset over glow": ground("--surface-inset", glowOver(page)),
 };
+
+/**
+ * The ground of an acting cell: the violet wash over the live row's mint, which `Matrix.tsx`'s
+ * `BodyRow` mixes to half strength, over the page. The worst ground violet ink sits on.
+ */
+function liveCell(): Rgb {
+  const mint = parse("var(--wash-mint)");
+  const halfMint = over({ rgb: mint.rgb, alpha: mint.alpha / 2 }, page);
+  return ground("--wash-violet", halfMint);
+}
 
 /**
  * The glow composited onto a ground, at its peak.
@@ -218,15 +230,17 @@ describe("the dark palette", () => {
   });
 
   it("clears 4.5:1 for every state accent, on the page and on the wash it pairs with", () => {
-    // ADR-0006 pairs each state colour with a tint: amber diverged, rose failed to act, mint
-    // still acting. The accent is measured on its *own* wash and not only on the page, because a
-    // state word sits inside the cell that wash fills — which is not the ground anyone picked
-    // these against. All four clear it as vendored; this pins that they go on doing so.
+    // ADR-0006 pairs each state colour with a tint: amber diverged, rose failed to act, violet a
+    // draw still acting, mint the live dispute around it. The accent is measured on its *own*
+    // wash and not only on the page, because a state word sits inside the cell that wash fills —
+    // which is not the ground anyone picked these against. The first four clear it as vendored;
+    // violet clears it only as `contrast.css` lifts it (#50), and fails here if that lift goes.
     const pairs: ReadonlyArray<readonly [string, string | null]> = [
       ["--state-pass", null], // the coherent cell has no fill at all
       ["--state-work", "--wash-amber"],
       ["--state-fail", "--wash-rose"],
       ["--state-live", "--wash-mint"],
+      ["--violet-400", "--wash-violet"],
     ];
 
     const failures: string[] = [];
@@ -237,6 +251,9 @@ describe("the dark palette", () => {
         if (ratio < TARGET) failures.push(`${accent} on ${wash ?? "no wash"}: ${ratio.toFixed(2)}`);
       }
     }
+    // And where an acting cell actually sits: its wash over a live row, not over a bare ground.
+    const acting = contrast(ground("--violet-400"), liveCell());
+    if (acting < TARGET) failures.push(`--violet-400 in a live row: ${acting.toFixed(2)}`);
 
     expect(failures).toEqual([]);
   });

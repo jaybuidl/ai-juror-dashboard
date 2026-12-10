@@ -32,14 +32,22 @@ export const theme = {
   borderCardColor: "var(--border-card)",
   borderCardHoverColor: "var(--border-card-hover)",
   // The state washes and lines, in the pairs ADR-0006 assigns: amber tints a draw that
-  // diverged, rose one that failed to act, mint one still acting. Cyan has no pair — the
-  // coherent cell is the quiet one, with no fill and no border of its own.
+  // diverged, rose one that failed to act, violet one still acting (below), and mint the live
+  // dispute around it. Cyan has no pair — the coherent cell is the quiet one, with no fill and
+  // no border of its own.
   lineAmber: "var(--line-amber)",
   washAmber: "var(--wash-amber)",
   lineMint: "var(--line-mint)",
   washMint: "var(--wash-mint)",
   lineRose: "var(--line-rose)",
   washRose: "var(--wash-rose)",
+  // A draw still acting, which is violet and not mint (#50): its wash is `washViolet` below, the
+  // comparison band's, and its line is the solid violet the system has rather than a translucent
+  // one it does not. `--violet-500` because it is the border that keeps an awaiting draw (dashed)
+  // apart from a committed one (solid) with hue removed, and at 3.23:1 on its tile it carries
+  // that as well as the mint line did (3.01); `--violet-700` was 1.40, a hairline. The dispute it sits in stays mint, so mint means "this dispute is live" and
+  // violet means "this vote has no verdict yet".
+  lineViolet: "var(--violet-500)",
   /* The heavier of the two hairlines: the rule under a table's column headers. */
   lineStrongColor: "var(--line-2)",
 
@@ -71,6 +79,8 @@ export const theme = {
   // Draw states, per ADR-0006: a glyph and a word carry the meaning, these carry the colour.
   statePass: "var(--state-pass)",
   stateLive: "var(--state-live)",
+  // Lifted in `contrast.css` to clear 4.5:1 on its own wash; see `docs/contrast.md`.
+  stateActing: "var(--violet-400)",
   stateWork: "var(--state-work)",
   stateFail: "var(--state-fail)",
   stateIdle: "var(--state-idle)",
@@ -145,7 +155,8 @@ export const theme = {
 
   // Atmosphere: the violet glow the ground is lit by, the orbit lines drawn over it, and the
   // violet wash the comparison band is filled with — on both strip plots, which
-  // draw it through one shared `StripBand` rather than a copy each.
+  // draw it through one shared `StripBand` rather than a copy each. The same wash tints a draw
+  // still acting (#50).
   glowViolet: "var(--glow-violet)",
   orbitLine: "var(--orbit-line)",
   washViolet: "var(--wash-violet)",

@@ -49,7 +49,7 @@ this file is the full account.
   or diverged (no ruling to compare against), not a missed vote (it voted), not awaiting or
   committed (it revealed). The matrix words it `REVEALED`, a third stage of the live family. Any
   aggregate must exclude these draws from coherence, or it will invent a coherence figure out of a
-  prediction. The cell marks it `●`, its own glyph since ADR-0011.
+  prediction. The cell marks it `●●`, two filled step pips, in violet (`●` in mint until #50).
 - **The matrix is sparse** — it was 44% empty over the first thirteen disputes, and the newest
   column is emptier than that: an agent juror joins the roster before the court has drawn it, so
   `grokleros` held 3 of 46 rows on 2026-09-04. A design that assumes a full grid will look broken.

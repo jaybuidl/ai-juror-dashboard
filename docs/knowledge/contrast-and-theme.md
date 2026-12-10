@@ -12,7 +12,9 @@ this file is the full account.
   wrong theme's.** `--cyan-600` at 3.95, `--mint-600` at 3.65 and `--amber-600` at 4.10 are real
   and they disprove `tokens/themes.css`'s claim that its accents "hold 4.5:1 on white" — but they
   are the **light** theme, which is vendored and wired to nothing. The shipped dark accents are
-  the `-400`s and all four clear 4.5:1 on every surface including their own washes, worst 5.29.
+  the `-400`s and all clear 4.5:1 on every surface including their own washes. Violet, the ink of a
+  draw still acting since #50, did not as vendored (4.15 on its wash over a card) and is lifted in
+  `contrast.css`; the worst is now violet on its wash over a live row, 4.96.
   Reading those figures as though they described the live page is the trap now.
   What did fail was `--text-4` (2.38–2.91 everywhere it inks, at 9px, on about thirty sites that
   carry meaning) and the **violet glow**, which `Shell.tsx` still describes as decoration carrying
