@@ -40,6 +40,11 @@ export const theme = {
   washMint: "var(--wash-mint)",
   lineRose: "var(--line-rose)",
   washRose: "var(--wash-rose)",
+  // A draw still acting, which is violet and not mint (#50): its wash is `washViolet` below, the
+  // comparison band's, and its line is the solid violet the system has rather than a translucent
+  // one it does not. The dispute it sits in stays mint, so mint means "this dispute is live" and
+  // violet means "this vote has no verdict yet".
+  lineViolet: "var(--violet-700)",
   /* The heavier of the two hairlines: the rule under a table's column headers. */
   lineStrongColor: "var(--line-2)",
 
@@ -71,6 +76,8 @@ export const theme = {
   // Draw states, per ADR-0006: a glyph and a word carry the meaning, these carry the colour.
   statePass: "var(--state-pass)",
   stateLive: "var(--state-live)",
+  // Lifted in `contrast.css` to clear 4.5:1 on its own wash; see `docs/contrast.md`.
+  stateActing: "var(--violet-400)",
   stateWork: "var(--state-work)",
   stateFail: "var(--state-fail)",
   stateIdle: "var(--state-idle)",
@@ -145,7 +152,8 @@ export const theme = {
 
   // Atmosphere: the violet glow the ground is lit by, the orbit lines drawn over it, and the
   // violet wash the comparison band is filled with — on both strip plots, which
-  // draw it through one shared `StripBand` rather than a copy each.
+  // draw it through one shared `StripBand` rather than a copy each. The same wash tints a draw
+  // still acting (#50).
   glowViolet: "var(--glow-violet)",
   orbitLine: "var(--orbit-line)",
   washViolet: "var(--wash-violet)",

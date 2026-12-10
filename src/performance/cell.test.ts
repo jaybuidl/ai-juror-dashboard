@@ -84,7 +84,25 @@ describe("presentationOf", () => {
       (stage) => presentationOf({ kind: "live", stage }).glyph,
     );
 
-    expect(glyphs).toEqual(["⋯", "◐", "●"]);
+    expect(glyphs).toEqual(["○○", "●○", "●●"]);
+  });
+
+  it("inks a draw still acting apart from the live dispute around it, and from a verdict", () => {
+    // #50: a revealed vote was a mint dot in a filled mint tile, which read as more approved
+    // than a coherent vote. Mint stays the dispute's (its row flag), and no stage shares an ink
+    // with a verdict.
+    const tones = new Set(
+      (["awaiting", "committed", "revealed"] as const).map(
+        (stage) => presentationOf({ kind: "live", stage }).tone,
+      ),
+    );
+    const verdicts = (["coherent", "tied", "diverged", "no-vote"] as const).map(
+      (kind) => presentationOf({ kind }).tone,
+    );
+
+    expect([...tones]).toEqual(["acting"]);
+    for (const tone of verdicts) expect(tones.has(tone)).toBe(false);
+    expect(tones.has("live")).toBe(false);
   });
 
   it("gives a missed vote the loudest treatment and the coherent cell the quietest", () => {

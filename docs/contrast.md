@@ -76,6 +76,13 @@ directly on the nav.
 | `--text-3` | `#8681a0` | `#9e98bc` | 5.43 → 7.35 |
 | `--text-4` | `#5b5675` | `#8981b0` | 2.91 → 5.59 |
 | `--glow-violet` peak | `0.45`, painted twice (0.70 effective) | `0.10`, painted once | `--text-4` on a rose wash over it **1.33 → 4.79** |
+| `--violet-400` | `#7c6bf0` | `#8c7df2` | 5.00 → 6.07; on its own wash over a card **4.15 → 5.03** |
+
+The `--violet-400` row came later (2026-12-10, #50), when violet became the ink of a draw still
+acting, which had been mint. A state word sits inside the tile its wash fills, and as vendored it
+cleared 4.5 on the bare page and card but not on that wash. It was lifted along its own hue, from
+HSL lightness 0.68 to 0.72, and nothing else inks with it: the comparison band and the glow each
+name their own rgba, so they did not move.
 
 That last row is the worst pairing this dashboard actually shipped, and it is worth stating on
 its own: **1.33:1**, for the labels inside the failure banner — the block that appears when a read
@@ -121,6 +128,10 @@ The accents, on the page, on a card, and each on its own wash:
 | `--state-live` | `#3ee08d` | 11.74 | 11.24 | 9.60 |
 | `--state-work` | `#e8a441` | 9.41 | 9.01 | 7.81 |
 | `--state-fail` | `#f2557a` | 6.09 | 5.83 | 5.29 |
+| `--violet-400`, acting (#50) | `#8c7df2` | 6.07 | 5.81 | 5.03 |
+
+`--state-live` (mint) still inks the live dispute's row flag and rail. Since #50 it no longer inks a
+cell.
 
 ## Light theme, measured and not fixed
 
@@ -142,6 +153,11 @@ up, and because **its own comment is wrong**.
 Three of the four miss the target the comment claims for them, and all four miss it on the light
 theme's own page colour, which is not white. The light text ramp fails in the same place the dark
 one did: `--text-4` (`#9a94ac`) is 2.71 on the page and 2.91 on a card.
+
+One more for whoever wires it up: the light theme declares no `--violet-400` of its own, so a draw
+still acting would ink at the dark value, `#8c7df2`, which is **3.08** on the light page and 3.32
+on white (#50). `--violet-600` (`#4a2ec2`) is 7.93
+on the light page and is the obvious candidate.
 
 ## Exemptions
 

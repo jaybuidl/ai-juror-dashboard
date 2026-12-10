@@ -226,7 +226,7 @@ describe("DisputeCards", () => {
 
     expect(slot).toHaveTextContent("Baskerville: Not drawn");
     expect(within(slot).queryByRole("img")).not.toBeInTheDocument();
-    expect(slot.textContent).not.toMatch(/[✓✕∅⋯?]/);
+    expect(slot.textContent).not.toMatch(/[✓✕∅⋯○●?]/);
     expect(getComputedStyle(slot).backgroundColor).toBe(TRANSPARENT);
     expect(getComputedStyle(slot).boxShadow).toBe("none");
   });
@@ -298,9 +298,9 @@ describe("DisputeCards", () => {
       { state: { kind: "coherent" }, glyph: "✓", word: "Coherent" },
       { state: { kind: "diverged" }, glyph: "✕", word: "Diverged" },
       { state: { kind: "no-vote" }, glyph: "∅", word: "No vote" },
-      { state: { kind: "live", stage: "awaiting" }, glyph: "⋯", word: "Awaiting" },
-      { state: { kind: "live", stage: "committed" }, glyph: "◐", word: "Committed" },
-      { state: { kind: "live", stage: "revealed" }, glyph: "●", word: "Revealed" },
+      { state: { kind: "live", stage: "awaiting" }, glyph: "○○", word: "Awaiting" },
+      { state: { kind: "live", stage: "committed" }, glyph: "●○", word: "Committed" },
+      { state: { kind: "live", stage: "revealed" }, glyph: "●●", word: "Revealed" },
     ];
 
     for (const { state, glyph, word } of states) {

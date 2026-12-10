@@ -218,15 +218,17 @@ describe("the dark palette", () => {
   });
 
   it("clears 4.5:1 for every state accent, on the page and on the wash it pairs with", () => {
-    // ADR-0006 pairs each state colour with a tint: amber diverged, rose failed to act, mint
-    // still acting. The accent is measured on its *own* wash and not only on the page, because a
-    // state word sits inside the cell that wash fills — which is not the ground anyone picked
-    // these against. All four clear it as vendored; this pins that they go on doing so.
+    // ADR-0006 pairs each state colour with a tint: amber diverged, rose failed to act, violet a
+    // draw still acting, mint the live dispute around it. The accent is measured on its *own*
+    // wash and not only on the page, because a state word sits inside the cell that wash fills —
+    // which is not the ground anyone picked these against. The first four clear it as vendored;
+    // violet clears it only as `contrast.css` lifts it (#50), and fails here if that lift goes.
     const pairs: ReadonlyArray<readonly [string, string | null]> = [
       ["--state-pass", null], // the coherent cell has no fill at all
       ["--state-work", "--wash-amber"],
       ["--state-fail", "--wash-rose"],
       ["--state-live", "--wash-mint"],
+      ["--violet-400", "--wash-violet"],
     ];
 
     const failures: string[] = [];

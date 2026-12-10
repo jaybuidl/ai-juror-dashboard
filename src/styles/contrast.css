@@ -44,6 +44,20 @@
   --text-4: #8981b0; /* was #5b5675 — 2.91 on the page, 2.38 on a mint wash */
 
   /*
+   * Violet, lifted along its own hue until it clears 4.5:1 on its own wash.
+   *
+   * It became a state colour on 2026-12-10 (#50): the ink of a draw still acting, which had been
+   * mint. As vendored it is 5.00 on the page and 4.79 on a card, but a state word sits inside the
+   * tile its wash fills, and there it is 4.42 over the page and 4.15 over a card — under the
+   * target every other state accent clears on its own wash. Raised from lightness 0.68 to 0.72
+   * at the same hue and saturation, it is 5.03 on the worst of them.
+   *
+   * Nothing else inks with it: the comparison band and the glow name their own rgba, so this
+   * moves the acting cells and the legend and nothing a reader saw before.
+   */
+  --violet-400: #8c7df2; /* was #7c6bf0 — 4.15 on a violet wash over a card */
+
+  /*
    * The violet glow, dimmed from 0.45 to 0.10 at its peak.
    *
    * `Shell.tsx` calls this layer decoration that carries "no contrast anything else depends on",

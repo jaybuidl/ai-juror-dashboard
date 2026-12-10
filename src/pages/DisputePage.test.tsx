@@ -1054,7 +1054,7 @@ describe("the timeline (ADR-0012)", () => {
 
     expect(lines).toHaveLength(6);
     expect(lines.at(-1)?.textContent?.replace(/\s+/g, " ").trim()).toBe(
-      "07:55:00 ◐ 007 committed again",
+      "07:55:00 ●○ 007 committed again",
     );
   });
 
@@ -1100,16 +1100,16 @@ describe("the timeline (ADR-0012)", () => {
     renderDispute();
 
     expect(laneLines("Commit period").slice(1)).toEqual([
-      "07:43:43 ◐ Daemonhill committed",
-      "07:44:12 ◐ 007 committed",
-      "07:47:23 ◐ Blaise committed",
-      "07:54:17 ◐ Columbo committed",
+      "07:43:43 ●○ Daemonhill committed",
+      "07:44:12 ●○ 007 committed",
+      "07:47:23 ●○ Blaise committed",
+      "07:54:17 ●○ Columbo committed",
     ]);
     expect(laneLines("Vote period").slice(1)).toEqual([
-      "08:03:06 ● Blaise revealed",
-      "08:03:15 ● Daemonhill revealed",
-      "08:03:58 ● 007 revealed",
-      "08:04:32 ● Columbo revealed",
+      "08:03:06 ●● Blaise revealed",
+      "08:03:15 ●● Daemonhill revealed",
+      "08:03:58 ●● 007 revealed",
+      "08:04:32 ●● Columbo revealed",
     ]);
     for (const period of ["Commit period", "Vote period"]) {
       for (const line of laneLines(period)) {
@@ -1122,7 +1122,7 @@ describe("the timeline (ADR-0012)", () => {
     renderDispute();
     const lane = screen.getByRole("list", { name: "Commit period" });
 
-    for (const glyph of within(lane).getAllByText("◐")) {
+    for (const glyph of within(lane).getAllByText("●○")) {
       expect(glyph).toHaveAttribute("aria-hidden", "true");
     }
   });
@@ -1134,10 +1134,10 @@ describe("the timeline (ADR-0012)", () => {
 
     expect(laneLines("Commit period")[0]).toBe("07:42:00 Opened by —an account not read yet");
     // With no moment to order them by, they keep the roster's order: 007 first, never a ranking.
-    expect(laneLines("Commit period")[1]).toBe("—Time not read yet ◐ 007 committed");
+    expect(laneLines("Commit period")[1]).toBe("—Time not read yet ●○ 007 committed");
     expect(screen.queryByText("Not read")).not.toBeInTheDocument();
     // Reveals are the subgraph's and need no chain read.
-    expect(laneLines("Vote period")[1]).toBe("08:03:06 ● Blaise revealed");
+    expect(laneLines("Vote period")[1]).toBe("08:03:06 ●● Blaise revealed");
   });
 
   it("marks a commitment an answered read did not find as not read, in rose", () => {
@@ -1145,7 +1145,7 @@ describe("the timeline (ADR-0012)", () => {
 
     const lines = laneLines("Commit period").slice(1);
     expect(lines).toHaveLength(4);
-    for (const line of lines) expect(line).toMatch(/^Not read ◐ \w+ committed$/);
+    for (const line of lines) expect(line).toMatch(/^Not read ●○ \w+ committed$/);
   });
 
   it("says an opening an answered read did not find was not found, not who it guesses", () => {

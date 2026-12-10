@@ -326,8 +326,8 @@ const SlotBox = styled.span<{ $tone?: Tone; $filled?: boolean }>`
  * Two of them are dashed and they must not be confused, which the ticket calls out by name:
  * `$awaiting` is a draw that has been made and has not committed yet, and `$fallenBack` is an
  * ENS portrait this dashboard could not fetch. One is a fact about an agent juror's conduct and
- * the other a fact about a lookup. They are told apart by hue — mint against amber — and by the
- * mint glyph that sits under an awaiting slot and under nothing else, so neither rests on
+ * the other a fact about a lookup. They are told apart by hue — violet against amber — and by
+ * the violet `○○` that sits under an awaiting slot and under nothing else, so neither rests on
  * colour alone (ADR-0006).
  *
  * Where a slot is both, the state wins and the ENS dash is lost on that one slot. Nothing goes
@@ -344,7 +344,7 @@ const SlotAvatar = styled.span<{ $tone?: Tone; $awaiting?: boolean; $fallenBack?
   overflow: hidden;
   border-radius: ${({ theme }) => theme.radiusTile};
   border: ${({ theme, $tone, $awaiting, $fallenBack }) => {
-    if ($awaiting === true) return `1px dashed ${theme.lineMint}`;
+    if ($awaiting === true) return `1px dashed ${toneLine(theme, "acting")}`;
     if ($tone === "work" || $tone === "fail") return `1px solid ${toneLine(theme, $tone)}`;
     if ($fallenBack === true) return `1px dashed ${theme.lineAmber}`;
     return theme.borderVisible;
@@ -703,7 +703,7 @@ function SlotState({
   // The live family is the one state the slot does not fill: the card carries it whole, by its
   // own border and tint, and a card of tinted slots inside a tinted card would say one thing
   // once per agent juror with nothing left for the states to say.
-  const filled = presentation.filled && presentation.tone !== "live";
+  const filled = presentation.filled && presentation.tone !== "acting";
   const votes = weight === null ? "" : `, ${weight.slice(1)} vote IDs`;
 
   return (

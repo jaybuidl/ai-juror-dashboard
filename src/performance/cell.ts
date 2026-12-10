@@ -1,3 +1,4 @@
+import type { Tone } from "../styles/tones";
 import { formatMinutes } from "./latency";
 import type { Draw, DrawState, LiveStage } from "./performance";
 
@@ -31,7 +32,7 @@ export type Figure = {
  */
 
 /** The ink a cell is drawn in. Never the only carrier of its meaning — ADR-0006. */
-export type Tone = "pass" | "work" | "fail" | "live";
+export type { Tone };
 
 export type Presentation = {
   /** Decorative beside the word, and never alone. */
@@ -56,11 +57,19 @@ export type Presentation = {
  * it — a dash or a time. With the times gone each stage needs its own mark. `Revealed` is a draw
  * whose vote is in and whose dispute has no ruling yet; its coherence is not knowable, and the
  * glyph says how far it got rather than guessing which way it went (ADR-0007).
+ *
+ * Two pips, one per step a vote takes, filled as it takes them (#50). They were `⋯`, `◐` and
+ * `●` until 2026-12-10, and at 12px `◐` and `●` are both a dot: the compact matrix could not
+ * tell a commitment from a reveal. A count of two cannot be misread at any size, and no pair of
+ * pips looks like a verdict, which a lone `●` in a filled tile had started to.
+ *
+ * Exported because the dispute page's timeline marks a commitment and a reveal with the same two
+ * glyphs, and one vocabulary read two ways is the drift this module exists to prevent.
  */
-const LIVE: Record<LiveStage, { glyph: string; word: string }> = {
-  awaiting: { glyph: "⋯", word: "Awaiting" },
-  committed: { glyph: "◐", word: "Committed" },
-  revealed: { glyph: "●", word: "Revealed" },
+export const LIVE: Record<LiveStage, { glyph: string; word: string }> = {
+  awaiting: { glyph: "○○", word: "Awaiting" },
+  committed: { glyph: "●○", word: "Committed" },
+  revealed: { glyph: "●●", word: "Revealed" },
 };
 
 /**
@@ -91,7 +100,9 @@ export function presentationOf(state: DrawState): Presentation {
     case "live":
       return {
         ...LIVE[state.stage],
-        tone: "live",
+        // Violet and not the dispute's mint (#50): mint is the row saying the dispute is live,
+        // and a vote with no verdict yet must not share an ink that reads as success.
+        tone: "acting",
         filled: true,
         dashed: state.stage === "awaiting",
       };

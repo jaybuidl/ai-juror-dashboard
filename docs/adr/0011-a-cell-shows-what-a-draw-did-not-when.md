@@ -8,6 +8,11 @@ agent juror page's table no longer keeps each draw's two figures, and shows each
 appeal instead; the dispute page's moments return on its timeline, as clock readings and not
 latencies; and the commit scan reads one dispute, for that timeline, never the matrix._
 
+_Amended 2026-12-10 ([#50](https://github.com/jaybuidl/ai-juror-dashboard/issues/50)): the three
+live glyphs below are now step pips, `○○` awaiting, `●○` committed and `●●` revealed, in a violet
+tile rather than a mint one. At 12px `◐` and `●` were both a dot, and a mint tile read as a vote
+already judged coherent. ADR-0006 says why violet. The timeline uses the same pips._
+
 ADR-0010 stopped summarising or ranking commit and reveal latency but left each draw's own figures
 in place, and the matrix cell was the one place they still lined up in a column per agent juror. A
 column of figures is a side-by-side comparison whatever the page calls it. At the compact density,
@@ -21,10 +26,10 @@ not on the dispute page's panel. A cell is the draw's state and, when the draw h
 vote ID, how many:
 
 ```
-Finalised                         Live (mint tile)
-  ✓      Coherent (no tile)        ┆⋯┆   Awaiting: drawn, nothing committed (dashed)
-  ✓ ×2   holding two vote IDs      [◐]   Committed, reveal ahead
- [=]     Tied                      [●]   Revealed, ruling ahead
+Finalised                         Live (violet tile, since #50)
+  ✓      Coherent (no tile)        ┆○○┆  Awaiting: drawn, nothing committed (dashed)
+  ✓ ×2   holding two vote IDs      [●○]  Committed, reveal ahead
+ [=]     Tied                      [●●]  Revealed, ruling ahead
  [✕]     Diverged
  [∅]     No vote                  [?]   Unknown: the draws were never read
   ·      Not drawn
@@ -37,7 +42,8 @@ Finalised                         Live (mint tile)
 - **Each live stage has its own glyph.** All three shared `⋯` until now, and at the compact density
   the only thing telling them apart was the figure beside it: a dash or a time. With the figure gone
   that would leave three states a reader cannot separate, so committed is `◐`, revealed is `●`,
-  and awaiting keeps `⋯` and takes a dashed border.
+  and awaiting keeps `⋯` and takes a dashed border. (Since #50 they are `●○`, `●●` and `○○`: at
+  12px the first two were both a dot.)
 - **The vote count comes back to the compact cell.** A draw holding two of a round's five votes
   decides more of it than one holding one, and it is more useful context than any latency.
 - **The live flag names the period at the compact density too** ("Live · vote"). An awaiting cell is
@@ -69,5 +75,5 @@ draw's two figures as the per-draw record ADR-0010 describes, and its banner.
 - The dispute page loses its per-draw moments. Whether they return, on the period timeline beside
   who opened each period, is stage 3 (#13) and still open. Until then they are on each agent
   juror's page.
-- `◐` and `●` are not in the self-hosted JetBrains Mono subset, and neither are `✓ ✕ ∅ ⋯`: every
+- `○` and `●` are not in the self-hosted JetBrains Mono subset, and neither are `✓ ✕ ∅ ⋯`: every
   state glyph renders in the system's fallback font, as it already did.

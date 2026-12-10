@@ -5,6 +5,7 @@ import type { RosterView } from "../roster/useRoster";
 import { narrow } from "../styles/breakpoints";
 import { VisuallyHidden } from "../styles/hidden";
 import type { Funder, RoundFunding, SideFunding, StripFunding } from "./appeal-funding";
+import { LIVE } from "./cell";
 import type { DisputeReading, PeriodRun } from "./dispute-detail";
 import type { DisputeTimeline, Moment, Opener, TimelineEntry } from "./dispute-timeline";
 import { formatRanSeconds, formatWindowSeconds } from "./latency";
@@ -375,7 +376,9 @@ function EntryRow({
           <What>
             {/* The lane's heading and the glyph say which moment it is, so the verb is said to a
                 screen reader and not drawn (#34): the glyph is hidden from it. */}
-            <Glyph aria-hidden="true">{entry.kind === "committed" ? "◐" : "●"}</Glyph>{" "}
+            {/* The cell's own pips (#50), so a reader who learned them on the matrix reads the
+                timeline without a second key. */}
+            <Glyph aria-hidden="true">{LIVE[entry.kind].glyph}</Glyph>{" "}
             <Name>{nameOf(entry.agentJuror)}</Name> <VisuallyHidden>{entry.kind}</VisuallyHidden>
             {/* A second commitment is drawn as one, since the glyph alone would read as a
                 duplicate line. The deployed kit counts a re-commit twice, which is what held

@@ -205,6 +205,12 @@ The two new glyphs, `◐` and `●`, fall back to a system font like every other
 artboards' 11-12px they read smaller than `✓`. The implementation sets them at the same size as the
 other glyphs, so if they read too small in a browser, raise them in both places together.
 
+**Superseded in the implementation by #50 (2026-12-10), and not redrawn here.** In a browser the
+two did read as one dot at 12px, and the mint tile read as a vote already judged coherent. The live
+stages are now step pips, `○○`, `●○` and `●●`, in violet, and the timeline uses the same pips.
+`Cell.dc.html`, `MatrixDense.dc.html` and `Mobile.dc.html` still draw `⋯ ◐ ●` in mint; where they
+disagree, ADR-0006 as amended wins.
+
 
 ## Amended for ADR-0012: the dispute timeline
 

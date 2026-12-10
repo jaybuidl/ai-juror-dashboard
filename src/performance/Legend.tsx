@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { type Tone, toneInk } from "../styles/tones";
+import { LIVE } from "./cell";
 
 /**
  * What the glyphs mean, in the one place both layouts read it from.
@@ -88,16 +89,14 @@ export function StateLegend({ unknown }: { unknown: boolean }) {
         <span aria-hidden="true">∅</span>No vote
       </LegendItem>
       {/* One entry per live stage, where this was one "Acting" entry for the family: the cell
-          tells the three apart by glyph alone since ADR-0011, so the decoder has to as well. */}
-      <LegendItem $tone="live">
-        <span aria-hidden="true">⋯</span>Awaiting
-      </LegendItem>
-      <LegendItem $tone="live">
-        <span aria-hidden="true">◐</span>Committed
-      </LegendItem>
-      <LegendItem $tone="live">
-        <span aria-hidden="true">●</span>Revealed
-      </LegendItem>
+          tells the three apart by glyph alone since ADR-0011, so the decoder has to as well.
+          Read from the cell's own table, so the decoder cannot drift from what it decodes. */}
+      {(["awaiting", "committed", "revealed"] as const).map((stage) => (
+        <LegendItem key={stage} $tone="acting">
+          <span aria-hidden="true">{LIVE[stage].glyph}</span>
+          {LIVE[stage].word}
+        </LegendItem>
+      ))}
       {unknown && (
         <LegendItem $tone="fail">
           <span aria-hidden="true">?</span>Unknown
