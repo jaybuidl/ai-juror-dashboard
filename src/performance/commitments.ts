@@ -79,7 +79,7 @@ export function commitsByDraw(commits: readonly RawCommitCast[]): Map<string, nu
  * Dispute 181 is the case: 007 committed vote ID 2 at 19:22:20 and again at 19:24:41 (#48). A
  * later log can also be a draw of several vote IDs committed in two transactions, each counted
  * once; the vote IDs are not kept, so the two are not told apart, and either is a commitment the
- * juror published again. The first is still the moment the cell's `◐` stage begins, and the one
+ * juror published again. The first is still the moment the cell's `●○` stage begins, and the one
  * the subgraph's own `commited` flag turns on at.
  */
 export function commitsIn(

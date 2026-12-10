@@ -141,9 +141,10 @@ const card = ground("--surface-card");
 /**
  * The grounds a string in this dashboard is actually drawn on.
  *
- * Not every combination the tokens permit — the ones the components produce. A wash is only ever
- * painted over the page or over a card here, and the glow is the ground for the top 720px of
- * every view because `Shell.tsx` puts it behind `Content`.
+ * Not every combination the tokens permit — the ones the components produce. A wash is painted
+ * over the page or over a card, with one exception: a draw still acting is a violet wash inside a
+ * live row, which is itself mint at half strength (#50). The glow is the ground for the top 720px
+ * of every view because `Shell.tsx` puts it behind `Content`.
  */
 const SURFACES: Record<string, Rgb> = {
   page,
@@ -158,6 +159,7 @@ const SURFACES: Record<string, Rgb> = {
   "rose wash over card": ground("--wash-rose", card),
   "mint wash over card": ground("--wash-mint", card),
   "violet wash over card": ground("--wash-violet", card),
+  "violet wash over a live row": liveCell(),
   // The glow's peak, which is the only point on a gradient worth asserting: everywhere else on
   // it is lighter ink over a darker ground and therefore passes if the peak does.
   "glow peak over page": glowOver(page),
@@ -171,6 +173,16 @@ const SURFACES: Record<string, Rgb> = {
   "mint wash over glow": ground("--wash-mint", glowOver(page)),
   "inset over glow": ground("--surface-inset", glowOver(page)),
 };
+
+/**
+ * The ground of an acting cell: the violet wash over the live row's mint, which `Matrix.tsx`'s
+ * `BodyRow` mixes to half strength, over the page. The worst ground violet ink sits on.
+ */
+function liveCell(): Rgb {
+  const mint = parse("var(--wash-mint)");
+  const halfMint = over({ rgb: mint.rgb, alpha: mint.alpha / 2 }, page);
+  return ground("--wash-violet", halfMint);
+}
 
 /**
  * The glow composited onto a ground, at its peak.
@@ -239,6 +251,9 @@ describe("the dark palette", () => {
         if (ratio < TARGET) failures.push(`${accent} on ${wash ?? "no wash"}: ${ratio.toFixed(2)}`);
       }
     }
+    // And where an acting cell actually sits: its wash over a live row, not over a bare ground.
+    const acting = contrast(ground("--violet-400"), liveCell());
+    if (acting < TARGET) failures.push(`--violet-400 in a live row: ${acting.toFixed(2)}`);
 
     expect(failures).toEqual([]);
   });

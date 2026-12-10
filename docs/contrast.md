@@ -115,10 +115,13 @@ Text ramp, on the three solid surfaces:
 The two dim steps on each accent wash over a card, which is the worst family of surfaces in the
 app:
 
-| Ink | cyan | mint | amber | rose |
-| --- | --- | --- | --- | --- |
-| `--text-3` | 5.94 | 6.01 | 6.11 | 6.38 |
-| `--text-4` | 4.52 | 4.57 | 4.64 | 4.85 |
+| Ink | cyan | mint | amber | rose | violet |
+| --- | --- | --- | --- | --- | --- |
+| `--text-3` | 5.94 | 6.01 | 6.11 | 6.38 | 6.10 |
+| `--text-4` | 4.52 | 4.57 | 4.64 | 4.85 | 4.63 |
+
+An acting cell is the one wash that sits on another: violet over a live row's half-strength mint
+over the page (#50). There `--text-4`, the vote count, is 4.57, and the violet ink itself 4.96.
 
 The accents, on the page, on a card, and each on its own wash:
 

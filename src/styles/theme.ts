@@ -32,8 +32,9 @@ export const theme = {
   borderCardColor: "var(--border-card)",
   borderCardHoverColor: "var(--border-card-hover)",
   // The state washes and lines, in the pairs ADR-0006 assigns: amber tints a draw that
-  // diverged, rose one that failed to act, mint one still acting. Cyan has no pair — the
-  // coherent cell is the quiet one, with no fill and no border of its own.
+  // diverged, rose one that failed to act, violet one still acting (below), and mint the live
+  // dispute around it. Cyan has no pair — the coherent cell is the quiet one, with no fill and
+  // no border of its own.
   lineAmber: "var(--line-amber)",
   washAmber: "var(--wash-amber)",
   lineMint: "var(--line-mint)",
@@ -42,9 +43,11 @@ export const theme = {
   washRose: "var(--wash-rose)",
   // A draw still acting, which is violet and not mint (#50): its wash is `washViolet` below, the
   // comparison band's, and its line is the solid violet the system has rather than a translucent
-  // one it does not. The dispute it sits in stays mint, so mint means "this dispute is live" and
+  // one it does not. `--violet-500` because it is the border that keeps an awaiting draw (dashed)
+  // apart from a committed one (solid) with hue removed, and at 3.23:1 on its tile it carries
+  // that as well as the mint line did (3.01); `--violet-700` was 1.40, a hairline. The dispute it sits in stays mint, so mint means "this dispute is live" and
   // violet means "this vote has no verdict yet".
-  lineViolet: "var(--violet-700)",
+  lineViolet: "var(--violet-500)",
   /* The heavier of the two hairlines: the rule under a table's column headers. */
   lineStrongColor: "var(--line-2)",
 

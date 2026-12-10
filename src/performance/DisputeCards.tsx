@@ -158,8 +158,9 @@ const Cards = styled.ul`
  * One dispute, and the whole of it is the tap target.
  *
  * Live is marked here rather than on the slots — the ticket is explicit about it, and it is the
- * right call for a reason the artboard shows: a row of mint-tinted slots inside a mint-tinted
- * card would say one thing once per agent juror and leave nothing for the states to say. The flag rail is the
+ * right call for a reason the artboard shows: a row of tinted slots inside a tinted card would
+ * say one thing once per agent juror and leave nothing for the states to say. (The slots would be
+ * violet against the card's mint since #50, which is two tints rather than one, and still noise.) The flag rail is the
  * matrix row's, carried over unchanged, and it is painted from the flag rather than from
  * liveness so the highest-precedence mark keeps its own colour.
  */
@@ -375,8 +376,8 @@ const SlotGlyph = styled.span<{ $tone: Tone }>`
   flex: none;
   font: ${({ theme }) => theme.typeMonoSm};
   /* 12px, the matrix's own glyph size, where this was 10. Since ADR-0011 the glyph is the only
-     thing in a slot telling a committed draw from a revealed one, and the half-filled circle
-     drawn at 10px in a fallback font loses its outline and reads as a sliver. */
+     thing in a slot telling a committed draw from a revealed one, and an open pip drawn at 10px
+     in a fallback font loses its outline and reads as a sliver. */
   font-size: 12px;
   line-height: 1.2;
   color: ${({ theme, $tone }) => toneInk(theme, $tone)};

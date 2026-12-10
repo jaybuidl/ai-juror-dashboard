@@ -454,8 +454,8 @@ describe("DisputeCards", () => {
     // and its background.
     expect(live.className).not.toBe(card(163).className);
 
-    // The card carries the liveness; six mint-tinted slots inside a mint-tinted card would say
-    // one thing six times over and leave nothing for the states to say.
+    // The card carries the liveness; six tinted slots inside a tinted card would say one thing
+    // six times over and leave nothing for the states to say.
     for (const slot of slotsOf(166)) {
       expect(getComputedStyle(slot).backgroundColor).toBe(TRANSPARENT);
     }

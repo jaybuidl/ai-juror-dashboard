@@ -90,7 +90,7 @@ or in the accessible name of the thing that lost it. A state carried by hue alon
 neither reduction is allowed to reach.
 
 Every state must survive greyscale, which is testable rather than aspirational: with hue removed,
-the five must stay distinguishable by glyph, word, weight, fill and border alone.
+every state must stay distinguishable by glyph, word, weight, fill and border alone.
 
 Colour is the second signal, never the only one, and never the only difference between two states.
 A sixth state has since arrived and obeys the rule: ticket 13's **Unknown**, for a dispute whose
